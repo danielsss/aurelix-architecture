@@ -316489,3 +316489,856 @@ Xray gRPC 运行于私有管理地址，使用官方固定版 protobuf；gRPC �
 ## Xray 运行用户补充链路
 
 运行用户读取经 Control → 唯一可用 Agent 的 control:users:query → 官方 Xray HandlerService，返回实际用户与 revision。新增、修改、删除先校验入站协议和用户，再持久保存完整期望配置与新 revision，后台协调后才生效；移除用户不保证终止其既有连接。
+
+## Socket 逐事件功能、超时与错误分支
+
+以下为同一代码基线的协议收发与执行分支。状态是统一 ACK 的 ok/data/error，不使用 HTTP 状态码。连接确认、查询及配置执行超时分别为 5、5、60 秒；三个上报等待 ACK 均为 10 秒。
+
+### control:connection:confirm
+
+验证 nodeId、connectionId 和协议；匹配 ACK 后连接才确认。
+
+```json
+{
+  "timeoutMs": 5000,
+  "meaning": "验证 nodeId、connectionId 和协议；匹配 ACK 后连接才确认。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success\n      || parsed.data.payload.nodeId !== this.auth.nodeId\n      || typeof acknowledge !== 'function'\n      || (this.connectionId !== null && parsed.data.payload.connectionId !== this.connectionId) && typeof acknowledge === 'function'",
+      "method": "handleConfirmation",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 175,
+        "endLine": 175
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!identity.success",
+      "method": "authenticate",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 62,
+        "endLine": 62
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!(await this.store.authorizeAgent(identity.data.nodeId, identity.data.token))",
+      "method": "authenticate",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 65,
+        "endLine": 65
+      }
+    },
+    {
+      "code": "'AGENT_PROTOCOL_UPGRADE_REQUIRED'",
+      "condition": "!socketAuthSchema.safeParse(socket.handshake.auth).success",
+      "method": "authenticate",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 77,
+        "endLine": 77
+      }
+    },
+    {
+      "code": "'AGENT_AUTH_UNAVAILABLE'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "authenticate",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 86,
+        "endLine": 86
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
+### control:users:query
+
+按 tag 查询实际运行用户。requestId 与节点、入站及 nonce 绑定；缓存 32 个只读查询。
+
+```json
+{
+  "timeoutMs": 5000,
+  "meaning": "按 tag 查询实际运行用户。requestId 与节点、入站及 nonce 绑定；缓存 32 个只读查询。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 196,
+        "endLine": 196
+      }
+    },
+    {
+      "code": "'SOCKET_NOT_READY'",
+      "condition": "!this.connectionId",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 198,
+        "endLine": 198
+      }
+    },
+    {
+      "code": "'REQUEST_ID_CONFLICT'",
+      "condition": "!requestId.startsWith(scope.slice(0, 18))",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 200,
+        "endLine": 200
+      }
+    },
+    {
+      "code": "'REQUEST_ID_CONFLICT'",
+      "condition": "previous && previous.tag !== payload.tag",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 202,
+        "endLine": 202
+      }
+    },
+    {
+      "code": "'SOCKET_EVENT_UNSUPPORTED'",
+      "condition": "!this.options.queryUsers",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 207,
+        "endLine": 207
+      }
+    },
+    {
+      "code": "result.code",
+      "condition": "!result.ok",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 209,
+        "endLine": 209
+      }
+    },
+    {
+      "code": "'XRAY_USERS_UNAVAILABLE'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "handleQueryUsers",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 217,
+        "endLine": 217
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "sockets.length !== 1 || !sockets[0]!.data.reported",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 24,
+        "endLine": 24
+      }
+    },
+    {
+      "code": "'CONFIG_BUSY'",
+      "condition": "this.active.has(nodeId)",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 25,
+        "endLine": 25
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!(await this.store.authorizeAgent(nodeId, auth.token))",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 31,
+        "endLine": 31
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!(await this.store.authorizeAgent(nodeId, auth.token))",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 35,
+        "endLine": 35
+      }
+    },
+    {
+      "code": "'XRAY_USERS_UNAVAILABLE'",
+      "condition": "!parsed.success || parsed.data.requestId !== requestId",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 37,
+        "endLine": 37
+      }
+    },
+    {
+      "code": "parsed.data.error.code",
+      "condition": "!parsed.data.ok",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 38,
+        "endLine": 38
+      }
+    },
+    {
+      "code": "'XRAY_USERS_UNAVAILABLE'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "query",
+      "source": {
+        "path": "apps/control/src/modules/agents/users.ts",
+        "line": 47,
+        "endLine": 47
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
+### control:configuration:apply
+
+校验完整配置、串行执行 revision；仅在应用版本匹配且健康时返回成功 ACK。
+
+```json
+{
+  "timeoutMs": 60000,
+  "meaning": "校验完整配置、串行执行 revision；仅在应用版本匹配且健康时返回成功 ACK。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success",
+      "method": "handleApplyConfiguration",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 228,
+        "endLine": 228
+      }
+    },
+    {
+      "code": "'SOCKET_NOT_READY'",
+      "condition": "!this.connectionId",
+      "method": "handleApplyConfiguration",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 230,
+        "endLine": 230
+      }
+    },
+    {
+      "code": "'SOCKET_EVENT_UNSUPPORTED'",
+      "condition": "!this.options.applyConfiguration",
+      "method": "handleApplyConfiguration",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 233,
+        "endLine": 233
+      }
+    },
+    {
+      "code": "result.errorCode ?? 'CONFIG_APPLY_FAILED'",
+      "condition": "result.appliedRevision !== payload.revision\n          || result.attemptedRevision !== payload.revision\n          || !['ready', 'applied'].includes(result.status)\n          || result.healthy !== true\n          || result.errorCode !== null",
+      "method": "handleApplyConfiguration",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 252,
+        "endLine": 252
+      }
+    },
+    {
+      "code": "'CONFIG_COMMAND_FAILED'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "handleApplyConfiguration",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 281,
+        "endLine": 281
+      }
+    },
+    {
+      "code": "'CONFIG_INTERRUPTED'",
+      "condition": "this.state.pending",
+      "method": "initialize",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 56,
+        "endLine": 56
+      }
+    },
+    {
+      "code": "'RECOVERY_FAILED'",
+      "condition": "!(await this.waitHealthy())",
+      "method": "recoverPending",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 79,
+        "endLine": 79
+      }
+    },
+    {
+      "code": "code",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "execute",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 104,
+        "endLine": 104
+      }
+    },
+    {
+      "code": "'CONFIG_HEALTH_UNAVAILABLE'",
+      "condition": "receipt?.result && receipt.result.errorCode !== null || !['ready', 'applied'].includes(receipt.result.status) && this.state.pending\n          || this.state.revision !== payload.revision\n          || this.state.attemptedRevision !== payload.revision",
+      "method": "execute",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 130,
+        "endLine": 130
+      }
+    },
+    {
+      "code": "this.state.errorCode",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "execute",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 153,
+        "endLine": 153
+      }
+    },
+    {
+      "code": "'CONFIG_VALIDATION_FAILED'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "applyDesired",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 193,
+        "endLine": 193
+      }
+    },
+    {
+      "code": "'CONFIG_HEALTH_FAILED'",
+      "condition": "!(await this.waitHealthy())",
+      "method": "applyDesired",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 223,
+        "endLine": 223
+      }
+    },
+    {
+      "code": "'CONFIG_APPLY_FAILED'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "applyDesired",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 250,
+        "endLine": 250
+      }
+    },
+    {
+      "code": "'RECOVERY_FAILED'",
+      "condition": "tags && this.runtime.applyInbounds && !(await this.waitHealthy())",
+      "method": "applyDesired",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 257,
+        "endLine": 257
+      }
+    },
+    {
+      "code": "'CONFIG_ROLLBACK_FAILED'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "applyDesired",
+      "source": {
+        "path": "apps/node-agent/src/reconcile/configuration.ts",
+        "line": 264,
+        "endLine": 264
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "matches.length !== 1 || !matches[0]!.data.reported",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 24,
+        "endLine": 24
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!(await this.store.authorizeAgent(nodeId, auth.token))",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 27,
+        "endLine": 27
+      }
+    },
+    {
+      "code": "'AGENT_CONFIGURATION_UNKNOWN'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 42,
+        "endLine": 42
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!(await this.store.authorizeAgent(nodeId, auth.token))",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 44,
+        "endLine": 44
+      }
+    },
+    {
+      "code": "'AGENT_CONFIGURATION_UNKNOWN'",
+      "condition": "!parsed.success || parsed.data.requestId !== requestId",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 46,
+        "endLine": 46
+      }
+    },
+    {
+      "code": "parsed.data.error.code",
+      "condition": "!parsed.data.ok",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 53,
+        "endLine": 53
+      }
+    },
+    {
+      "code": "'AGENT_CONFIGURATION_UNKNOWN'",
+      "condition": "parsed.data.data.appliedRevision !== desired.revision\n      || parsed.data.data.attemptedRevision !== desired.revision",
+      "method": "push",
+      "source": {
+        "path": "apps/control/src/modules/agents/configuration.ts",
+        "line": 59,
+        "endLine": 59
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
+### agent:status:report
+
+按持久 sequence 与内容指纹保存实际观测；重复不刷新在线时间。
+
+```json
+{
+  "timeoutMs": 10000,
+  "meaning": "按持久 sequence 与内容指纹保存实际观测；重复不刷新在线时间。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 198,
+        "endLine": 198
+      }
+    },
+    {
+      "code": "'SOCKET_NOT_READY'",
+      "condition": "!socket.data.ready",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 202,
+        "endLine": 202
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!(await this.store.authorizeAgent(auth.nodeId, auth.token))",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 206,
+        "endLine": 206
+      }
+    },
+    {
+      "code": "'SOCKET_EVENT_UNSUPPORTED'",
+      "condition": "!this.store.recordStatus",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 210,
+        "endLine": 210
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!result || !(await this.store.authorizeAgent(auth.nodeId, auth.token))",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 213,
+        "endLine": 213
+      }
+    },
+    {
+      "code": "code",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "handleStatusReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 229,
+        "endLine": 229
+      }
+    },
+    {
+      "code": "'REQUEST_ID_CONFLICT'",
+      "condition": "report.requestId !== (await socketRequestId(id, CLIENT_EVENTS.STATUS_REPORT, sequence))",
+      "method": "recordStatus",
+      "source": {
+        "path": "apps/control/src/modules/nodes/store.ts",
+        "line": 336,
+        "endLine": 336
+      }
+    },
+    {
+      "code": "'REQUEST_ID_CONFLICT'",
+      "condition": "previous && previous.hash !== fingerprint || previous.sequence !== sequence",
+      "method": "recordStatus",
+      "source": {
+        "path": "apps/control/src/modules/nodes/store.ts",
+        "line": 375,
+        "endLine": 375
+      }
+    },
+    {
+      "code": "'STATUS_REPORT_STALE'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "recordStatus",
+      "source": {
+        "path": "apps/control/src/modules/nodes/store.ts",
+        "line": 378,
+        "endLine": 378
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!this.connectionId || !this.socket.connected",
+      "method": "report",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 314,
+        "endLine": 314
+      }
+    },
+    {
+      "code": "'STATUS_REPORT_UNKNOWN'",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "report",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 320,
+        "endLine": 320
+      }
+    },
+    {
+      "code": "'STATUS_REPORT_ACK_INVALID'",
+      "condition": "!parsed.success || parsed.data.requestId !== message.requestId",
+      "method": "report",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 323,
+        "endLine": 323
+      }
+    },
+    {
+      "code": "parsed.data.error.code",
+      "condition": "!parsed.data.ok",
+      "method": "report",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 324,
+        "endLine": 324
+      }
+    },
+    {
+      "code": "'STATUS_REPORT_ACK_INVALID'",
+      "condition": "parsed.data.data.acceptedSequence !== message.payload.sequence",
+      "method": "report",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 325,
+        "endLine": 325
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
+### agent:usage:report
+
+按节点 + agentStoreId + batchSeq 去重；成功 ACK 表示批次已持久保存，不表示异步投影完成。
+
+```json
+{
+  "timeoutMs": 10000,
+  "meaning": "按节点 + agentStoreId + batchSeq 去重；成功 ACK 表示批次已持久保存，不表示异步投影完成。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 168,
+        "endLine": 168
+      }
+    },
+    {
+      "code": "'SOCKET_NOT_READY'",
+      "condition": "!socket.data.ready",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 169,
+        "endLine": 169
+      }
+    },
+    {
+      "code": "'SOCKET_EVENT_UNSUPPORTED'",
+      "condition": "!this.usage",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 170,
+        "endLine": 170
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!await this.store.authorizeAgent(auth.nodeId, auth.token)",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 174,
+        "endLine": 174
+      }
+    },
+    {
+      "code": "'USAGE_DUPLICATE_AGENT'",
+      "condition": "peers.length !== 1",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 176,
+        "endLine": 176
+      }
+    },
+    {
+      "code": "code",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "handleUsageReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 184,
+        "endLine": 184
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!this.connectionId || !this.socket.connected",
+      "method": "reportUsage",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 303,
+        "endLine": 303
+      }
+    },
+    {
+      "code": "'USAGE_ACK_INVALID'",
+      "condition": "!parsed.success || parsed.data.requestId !== message.requestId",
+      "method": "reportUsage",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 307,
+        "endLine": 307
+      }
+    },
+    {
+      "code": "parsed.data.error.code",
+      "condition": "!parsed.data.ok",
+      "method": "reportUsage",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 308,
+        "endLine": 308
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
+### agent:online-ips:report
+
+按连接代际及 sequence 接收当前完整快照，不重放旧 IP；失败不续期成功数据。
+
+```json
+{
+  "timeoutMs": 10000,
+  "meaning": "按连接代际及 sequence 接收当前完整快照，不重放旧 IP；失败不续期成功数据。",
+  "codeBranches": [
+    {
+      "code": "'SOCKET_MESSAGE_INVALID'",
+      "condition": "!parsed.success",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 133,
+        "endLine": 133
+      }
+    },
+    {
+      "code": "'SOCKET_NOT_READY'",
+      "condition": "!socket.data.ready",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 134,
+        "endLine": 134
+      }
+    },
+    {
+      "code": "'SOCKET_EVENT_UNSUPPORTED'",
+      "condition": "!this.online",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 135,
+        "endLine": 135
+      }
+    },
+    {
+      "code": "'AGENT_UNAUTHORIZED'",
+      "condition": "!await this.store.authorizeAgent(auth.nodeId, auth.token)",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 139,
+        "endLine": 139
+      }
+    },
+    {
+      "code": "'ONLINE_IP_DUPLICATE_AGENT'",
+      "condition": "peers.length !== 1",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 141,
+        "endLine": 141
+      }
+    },
+    {
+      "code": "code",
+      "condition": "执行到此分支；仍受此前守卫约束",
+      "method": "handleOnlineIpReport",
+      "source": {
+        "path": "apps/control/src/modules/agents/socket.server.ts",
+        "line": 154,
+        "endLine": 154
+      }
+    },
+    {
+      "code": "'ONLINE_IP_REPORT_STALE'",
+      "condition": "age > ONLINE_IP_FRESH_MS || age < -ONLINE_IP_INTERVAL_CLOCK_SKEW_MS",
+      "method": "receive",
+      "source": {
+        "path": "apps/control/src/modules/online-ips/store.ts",
+        "line": 55,
+        "endLine": 55
+      }
+    },
+    {
+      "code": "'ONLINE_IP_REPORT_CONFLICT'",
+      "condition": "Number(result) === -1",
+      "method": "receive",
+      "source": {
+        "path": "apps/control/src/modules/online-ips/store.ts",
+        "line": 69,
+        "endLine": 69
+      }
+    },
+    {
+      "code": "'ONLINE_IP_REPORT_STALE'",
+      "condition": "Number(result) === 0",
+      "method": "receive",
+      "source": {
+        "path": "apps/control/src/modules/online-ips/store.ts",
+        "line": 70,
+        "endLine": 70
+      }
+    },
+    {
+      "code": "'AGENT_UNAVAILABLE'",
+      "condition": "!this.connectionId || !this.socket.connected",
+      "method": "reportOnlineIps",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 291,
+        "endLine": 291
+      }
+    },
+    {
+      "code": "'ONLINE_IP_ACK_INVALID'",
+      "condition": "!parsed.success || parsed.data.requestId !== message.requestId",
+      "method": "reportOnlineIps",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 295,
+        "endLine": 295
+      }
+    },
+    {
+      "code": "parsed.data.error.code",
+      "condition": "!parsed.data.ok",
+      "method": "reportOnlineIps",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 296,
+        "endLine": 296
+      }
+    },
+    {
+      "code": "'ONLINE_IP_ACK_INVALID'",
+      "condition": "parsed.data.data.acceptedSequence !== message.payload.sequence",
+      "method": "reportOnlineIps",
+      "source": {
+        "path": "apps/node-agent/src/control/socket.client.ts",
+        "line": 297,
+        "endLine": 297
+      }
+    }
+  ],
+  "note": "这是实际分支中的错误码或动态错误表达式；本地 ACK 校验错误与对端 error.code 分开。gRPC、存储及运行时未知错误通过 catch 转换，不能穷举所有平台故障。"
+}
+```
