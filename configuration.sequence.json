@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "配置保存、最终 ACK 与独立状态",
+    "locale": "zh-CN",
+    "output": "control-config-sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danielsss/aurelix.git",
+      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+    },
+    "parentHref": "index.html"
+  },
+  "participants": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web",
+      "sublabel": "管理员操作",
+      "sources": [
+        {
+          "path": "apps/control/src/routes/nodes.ts",
+          "line": 17,
+          "end_line": 19
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "type": "backend",
+      "label": "Control",
+      "sublabel": "校验与协调",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/nodes/handlers.ts",
+          "line": 235,
+          "end_line": 251
+        },
+        {
+          "path": "apps/control/src/modules/agents/dispatch.ts",
+          "line": 25,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MongoDB",
+      "sublabel": "期望与观测分离",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/nodes/configuration.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/nodes/store.ts",
+          "line": 333,
+          "end_line": 352
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Agent",
+      "sublabel": "串行 revision",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/control/socket.client.ts",
+          "line": 225,
+          "end_line": 259
+        },
+        {
+          "path": "apps/node-agent/src/reconcile/configuration.ts",
+          "line": 164,
+          "end_line": 228
+        }
+      ]
+    },
+    {
+      "id": "xray",
+      "type": "backend",
+      "label": "Xray",
+      "sublabel": "独立容器",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 28,
+          "end_line": 57
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "save",
+      "from": "web",
+      "to": "control",
+      "y": 170,
+      "label": "PUT configuration + expectedRevision",
+      "variant": "emphasis"
+    },
+    {
+      "id": "persist",
+      "from": "control",
+      "to": "db",
+      "y": 210,
+      "label": "校验并保存完整 desired + revision"
+    },
+    {
+      "id": "saved",
+      "from": "db",
+      "to": "control",
+      "y": 250,
+      "label": "持久化结果",
+      "variant": "return"
+    },
+    {
+      "id": "http",
+      "from": "control",
+      "to": "web",
+      "y": 290,
+      "label": "200 { revision, config }",
+      "variant": "return",
+      "note": "保存成功，不表示已应用"
+    },
+    {
+      "id": "dispatch",
+      "from": "control",
+      "to": "agent",
+      "y": 370,
+      "label": "control:configuration:apply",
+      "variant": "emphasis",
+      "note": "后台协调；唯一确认且已上报连接"
+    },
+    {
+      "id": "execute",
+      "from": "agent",
+      "to": "xray",
+      "y": 450,
+      "label": "官方校验 → 条件动态应用 / 重启",
+      "note": "先持久化恢复依据；失败回滚或保留 pending"
+    },
+    {
+      "id": "health",
+      "from": "xray",
+      "to": "agent",
+      "y": 530,
+      "label": "执行结果 + 健康核对",
+      "variant": "return"
+    },
+    {
+      "id": "ack",
+      "from": "agent",
+      "to": "control",
+      "y": 570,
+      "label": "最终 ACK：appliedRevision / healthy",
+      "variant": "return",
+      "note": "匹配 requestId 和 revision；60 秒超时为结果未知"
+    },
+    {
+      "id": "report",
+      "from": "agent",
+      "to": "control",
+      "y": 650,
+      "label": "agent:status:report（独立采集）",
+      "variant": "dashed"
+    },
+    {
+      "id": "status",
+      "from": "control",
+      "to": "db",
+      "y": 690,
+      "label": "按 sequence 与指纹保存实际观测"
+    },
+    {
+      "id": "status-ack",
+      "from": "control",
+      "to": "agent",
+      "y": 730,
+      "label": "ACK acceptedSequence",
+      "variant": "return"
+    },
+    {
+      "id": "poll",
+      "from": "web",
+      "to": "control",
+      "y": 770,
+      "label": "GET /api/nodes/:id"
+    },
+    {
+      "id": "read",
+      "from": "control",
+      "to": "db",
+      "y": 810,
+      "label": "读取 desired / snapshot / lastSeenAt"
+    },
+    {
+      "id": "observed",
+      "from": "db",
+      "to": "control",
+      "y": 850,
+      "label": "已保存状态",
+      "variant": "return"
+    },
+    {
+      "id": "ui",
+      "from": "control",
+      "to": "web",
+      "y": 890,
+      "label": "连接、appliedRevision、健康分别展示",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "完成与故障边界",
+      "items": [
+        "HTTP 保存返回先于异步配置应用；最终 ACK 只确认该 revision 的配置与健康",
+        "状态上报有独立 ACK 和幂等序号，不能用连接在线替代配置已生效",
+        "证书、套餐、IP 规则、凭据变化复用本链路；真实客户端连通另行验收"
+      ]
+    }
+  ]
+}

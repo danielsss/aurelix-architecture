@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "订单、付款与交付链路",
+    "locale": "zh-CN",
+    "output": "commerce-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danielsss/aurelix.git",
+      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+    },
+    "parentHref": "index.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "账户门户",
+      "sublabel": "购买、Checkout、订单进度",
+      "sources": [
+        {
+          "path": "apps/control/src/routes/orders.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "href": "api-reference.html"
+    },
+    {
+      "id": "purchase",
+      "type": "backend",
+      "label": "PurchaseService",
+      "sublabel": "固定价格、优惠与选择快照",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/purchase.ts",
+          "line": 15,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "checkout",
+      "type": "backend",
+      "label": "CheckoutService",
+      "sublabel": "核验金额 / 账号 / 环境 / 引用",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/payments/checkout.ts",
+          "line": 282,
+          "end_line": 311
+        },
+        {
+          "path": "apps/control/src/modules/payments/checkout.ts",
+          "line": 211,
+          "end_line": 240
+        }
+      ]
+    },
+    {
+      "id": "stripe",
+      "type": "cloud",
+      "label": "Stripe",
+      "sublabel": "Checkout / 签名事件 / 查单",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/payments/stripe.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/core/stripe.ts",
+          "line": 8,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "MongoDB 账本",
+      "sublabel": "订单、付款、事件、交付租约",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/store.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/payments/store.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/store.ts",
+          "line": 40,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "type": "backend",
+      "label": "OrderRecovery",
+      "sublabel": "幂等权益恢复与交付入队",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/recovery.ts",
+          "line": 18,
+          "end_line": 45
+        }
+      ]
+    },
+    {
+      "id": "wallet",
+      "type": "backend",
+      "label": "TrafficAccounting",
+      "sublabel": "流量包入账；不创建节点",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/traffic/accounting.ts",
+          "line": 30,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "FulfillmentWorker",
+      "sublabel": "共享复用；独享才采购部署",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/fulfillment/worker.ts",
+          "line": 288,
+          "end_line": 301
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/worker.ts",
+          "line": 123,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "type": "cloud",
+      "label": "Lighthouse + SSH",
+      "sublabel": "仅 live 独享；未知先协调",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/fulfillment/worker.ts",
+          "line": 123,
+          "end_line": 157
+        },
+        {
+          "path": "apps/control/src/modules/provisioning/fulfillment-deployment.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "backend",
+      "label": "授权与健康确认",
+      "sublabel": "套餐实例 → 完整配置 → ACK",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/fulfillment/worker.ts",
+          "line": 197,
+          "end_line": 212
+        },
+        {
+          "path": "apps/control/src/modules/agents/dispatch.ts",
+          "line": 78,
+          "end_line": 117
+        }
+      ],
+      "href": "control-config-sequence.html"
+    },
+    {
+      "id": "manual",
+      "type": "backend",
+      "label": "人工处理与争议",
+      "sublabel": "保留款项 / 资源 / 异常审计",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/intervention.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/payments/disputes.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "href": "control-functions.html"
+    }
+  ],
+  "connections": [
+    {
+      "id": "portal-purchase",
+      "from": "portal",
+      "to": "purchase",
+      "label": "创建订单",
+      "variant": "default"
+    },
+    {
+      "id": "purchase-ledger",
+      "from": "purchase",
+      "to": "ledger",
+      "label": "冻结快照",
+      "variant": "default"
+    },
+    {
+      "id": "portal-checkout",
+      "from": "portal",
+      "to": "checkout",
+      "label": "Checkout / 查询",
+      "variant": "default"
+    },
+    {
+      "id": "checkout-stripe",
+      "from": "checkout",
+      "to": "stripe",
+      "label": "平台核验",
+      "variant": "default"
+    },
+    {
+      "id": "stripe-checkout",
+      "from": "stripe",
+      "to": "checkout",
+      "label": "Webhook / 查单结果",
+      "variant": "default"
+    },
+    {
+      "id": "checkout-ledger",
+      "from": "checkout",
+      "to": "ledger",
+      "label": "幂等付款入账",
+      "variant": "default"
+    },
+    {
+      "id": "checkout-recovery",
+      "from": "checkout",
+      "to": "recovery",
+      "label": "已付恢复",
+      "variant": "default"
+    },
+    {
+      "id": "recovery-wallet",
+      "from": "recovery",
+      "to": "wallet",
+      "label": "流量包分支",
+      "variant": "default"
+    },
+    {
+      "id": "recovery-worker",
+      "from": "recovery",
+      "to": "worker",
+      "label": "套餐任务",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-cloud",
+      "from": "worker",
+      "to": "cloud",
+      "label": "live 独享分支",
+      "variant": "default"
+    },
+    {
+      "id": "worker-auth",
+      "from": "worker",
+      "to": "auth",
+      "label": "授权 / 就绪检查",
+      "variant": "default"
+    },
+    {
+      "id": "worker-manual",
+      "from": "worker",
+      "to": "manual",
+      "label": "失败需人工",
+      "variant": "default"
+    },
+    {
+      "id": "manual-ledger",
+      "from": "manual",
+      "to": "ledger",
+      "label": "记录争议 / 审计",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "分支",
+      "items": [
+        "共享套餐复用节点池，不走云采购或 SSH",
+        "流量包记账户共享钱包，不新建套餐实例或节点",
+        "独享 live 采购才继续云资源、SSH、Agent 和授权健康链路；DryRun 只到预检"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "支付和交付分离",
+      "items": [
+        "浏览器跳转与 HTTP 201 不证明支付；付款确认不证明交付",
+        "创建云资源结果未知先只读恢复，不能盲目重复购买",
+        "人工异常处理和争议记录不等于退款、平台裁决或已完成交付"
+      ]
+    }
+  ]
+}

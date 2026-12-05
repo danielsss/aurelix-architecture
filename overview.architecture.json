@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Aurelix 系统架构 · 2026-12-05",
+    "locale": "zh-CN",
+    "output": "index.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danielsss/aurelix.git",
+      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web 门户 / 后台",
+      "sublabel": "账户、购买、客服、管理",
+      "sources": [
+        {
+          "path": "apps/web/src/main.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "drilldowns": [
+        {
+          "label": "全部 API 文档",
+          "href": "api-reference.html"
+        },
+        {
+          "label": "Control 功能链路",
+          "href": "control-functions.html"
+        }
+      ],
+      "pos": [
+        520,
+        60
+      ]
+    },
+    {
+      "id": "control",
+      "type": "backend",
+      "label": "Control",
+      "sublabel": "鉴权、商业规则、期望状态",
+      "sources": [
+        {
+          "path": "apps/control/src/app.ts",
+          "line": 362,
+          "end_line": 364
+        },
+        {
+          "path": "apps/control/src/app.ts",
+          "line": 443,
+          "end_line": 458
+        },
+        {
+          "path": "apps/control/src/modules/agents/socket.server.ts",
+          "line": 37,
+          "end_line": 56
+        }
+      ],
+      "drilldowns": [
+        {
+          "label": "全部 API 与字段",
+          "href": "api-reference.html"
+        },
+        {
+          "label": "配置应用时序",
+          "href": "control-config-sequence.html"
+        },
+        {
+          "label": "订单支付与交付",
+          "href": "commerce-architecture.html"
+        },
+        {
+          "label": "IP 限制链路",
+          "href": "ip-limits.html"
+        }
+      ],
+      "pos": [
+        520,
+        220
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "MongoDB",
+      "sublabel": "配置、账本、交付检查点",
+      "sources": [
+        {
+          "path": "apps/control/src/core/mongodb.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/store.ts",
+          "line": 40,
+          "end_line": 53
+        }
+      ],
+      "pos": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "会话、在线 IP 快照",
+      "sources": [
+        {
+          "path": "apps/control/src/core/redis.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/online-ips/store.ts",
+          "line": 37,
+          "end_line": 48
+        }
+      ],
+      "pos": [
+        180,
+        220
+      ]
+    },
+    {
+      "id": "stripe",
+      "type": "cloud",
+      "label": "Stripe",
+      "sublabel": "报价、Checkout、验签",
+      "sources": [
+        {
+          "path": "apps/control/src/core/stripe.ts",
+          "line": 8,
+          "end_line": 25
+        },
+        {
+          "path": "apps/control/src/modules/payments/checkout.ts",
+          "line": 282,
+          "end_line": 311
+        }
+      ],
+      "href": "commerce-architecture.html",
+      "pos": [
+        180,
+        510
+      ]
+    },
+    {
+      "id": "cloud",
+      "type": "cloud",
+      "label": "腾讯云 Lighthouse",
+      "sublabel": "目录查询；独享已付款才采购",
+      "sources": [
+        {
+          "path": "apps/control/src/core/tencent-cloud.ts",
+          "line": 33,
+          "end_line": 47
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/worker.ts",
+          "line": 123,
+          "end_line": 148
+        }
+      ],
+      "href": "commerce-architecture.html",
+      "pos": [
+        860,
+        220
+      ]
+    },
+    {
+      "id": "ssh",
+      "type": "security",
+      "label": "SSH 部署 / 维护",
+      "sublabel": "显式部署、升级、性能维护",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/provisioning/deployment.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/optimization/host.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "pos": [
+        860,
+        510
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Node Agent",
+      "sublabel": "主动连接、应用与独立采集",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 118,
+          "end_line": 139
+        },
+        {
+          "path": "apps/node-agent/src/reconcile/configuration.ts",
+          "line": 164,
+          "end_line": 228
+        }
+      ],
+      "href": "agent-architecture.html",
+      "pos": [
+        520,
+        510
+      ]
+    },
+    {
+      "id": "xray",
+      "type": "backend",
+      "label": "官方 Xray-core",
+      "sublabel": "独立容器；代理流量执行",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/provisioning/compose.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 26,
+          "end_line": 50
+        }
+      ],
+      "href": "agent-architecture.html",
+      "pos": [
+        520,
+        680
+      ]
+    },
+    {
+      "id": "client",
+      "type": "external",
+      "label": "代理客户端",
+      "sublabel": "VLESS / VMess / Trojan",
+      "sources": [
+        {
+          "path": "packages/contracts/src/protocols.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/control/src/modules/subscriptions/endpoints.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "pos": [
+        860,
+        680
+      ]
+    },
+    {
+      "id": "internet",
+      "type": "external",
+      "label": "目标网络",
+      "sublabel": "数据面独立于中央数据库",
+      "sources": [
+        {
+          "path": "packages/contracts/src/index.ts",
+          "line": 273,
+          "end_line": 327
+        }
+      ],
+      "pos": [
+        520,
+        850
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "web-control",
+      "from": "web",
+      "to": "control",
+      "label": "HTTP / 客服实时",
+      "variant": "default"
+    },
+    {
+      "id": "control-mongo",
+      "from": "control",
+      "to": "mongo",
+      "label": "读写",
+      "variant": "default"
+    },
+    {
+      "id": "control-redis",
+      "from": "control",
+      "to": "redis",
+      "label": "会话 / 观测",
+      "variant": "default"
+    },
+    {
+      "id": "control-stripe",
+      "from": "control",
+      "to": "stripe",
+      "label": "支付核验",
+      "variant": "default"
+    },
+    {
+      "id": "control-cloud",
+      "from": "control",
+      "to": "cloud",
+      "label": "查询 / 条件采购",
+      "variant": "default"
+    },
+    {
+      "id": "control-ssh",
+      "from": "control",
+      "to": "ssh",
+      "label": "显式任务",
+      "variant": "default"
+    },
+    {
+      "id": "ssh-agent",
+      "from": "ssh",
+      "to": "agent",
+      "label": "Compose 部署",
+      "variant": "default"
+    },
+    {
+      "id": "control-agent",
+      "from": "control",
+      "to": "agent",
+      "label": "配置 / 查询 + ACK",
+      "variant": "default"
+    },
+    {
+      "id": "agent-control",
+      "from": "agent",
+      "to": "control",
+      "label": "状态 / 用量 / IP",
+      "variant": "dashed"
+    },
+    {
+      "id": "agent-xray",
+      "from": "agent",
+      "to": "xray",
+      "label": "gRPC / 本机 Docker",
+      "variant": "default"
+    },
+    {
+      "id": "client-xray",
+      "from": "client",
+      "to": "xray",
+      "label": "代理连接",
+      "variant": "emphasis"
+    },
+    {
+      "id": "xray-internet",
+      "from": "xray",
+      "to": "internet",
+      "label": "独立转发",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "最新代码范围",
+      "items": [
+        "基线 18bca30e6716；124 个显式 HTTP API，6 个 Agent 事件",
+        "订单、优惠券、钱包、推广活动、客服及支付争议见 Control 功能链路",
+        "Control 的外部集成还包含 Resend、Telegram、OSS；详细入口见 API 文档"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "控制面与数据面",
+      "items": [
+        "Agent 主动建连，Control 在已鉴权、确认且已上报的连接上推送",
+        "SSH 用于显式安装和维护；日常配置与观测由统一 Socket 承载",
+        "Agent 与 Xray 分别运行；代理流量不经 Control、MongoDB 或 Redis"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "完成边界",
+      "items": [
+        "HTTP 保存、最终 ACK、appliedRevision、Xray 健康与客户端连通分别判断",
+        "ACK 超时是结果未知；删除节点不卸载远端服务",
+        "静态源码图谱，不代表生产部署或真实节点验收"
+      ]
+    }
+  ]
+}

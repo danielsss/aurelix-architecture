@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.0">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>Aurelix 总体架构 · 2026-11-23</title>
+  <title>Aurelix 系统架构 · 2026-12-05</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6166,19 +6166,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>Aurelix 总体架构 · 2026-11-23</h1>
+        <h1>Aurelix 系统架构 · 2026-12-05</h1>
       </div>
     </div>
 
-    <script id="archify-explanations-data" type="application/json">{"control": "Control 是 Fastify 模块化单体，拥有节点期望配置、用户与授权、节点池、套餐、活动、订阅、部署和证书任务。Web 通过 HTTP API 访问它；它不转发代理流量。点击本节点进入 Control 功能详图。 导航补充：卡片底部的“套餐 IP 限制”进入新增流程页；该页说明本次方案与未提交实现，不属于本总览历史快照的源码验证范围。", "agent": "Agent 主动连接 Control，接收完整期望配置，校验、落盘并执行差异。用户与可支持的入站变更走私网 gRPC；端口变更通过 Docker Engine 重建所属 Xray 容器，其他需要时重启。成功 ACK 需要执行完成与健康检查通过。"}</script>
 
-    <script id="archify-source-evidence-data" type="application/json">{"schemaVersion":1,"verified":true,"repository":{"url":"https://github.com/danielsss/aurelix","revision":"7fb3b4735dc3716f845f4525806c50e129c5b138","shortRevision":"7fb3b47","label":"danielsss/aurelix","linkMode":"local-only"},"referenceCount":29,"nodes":{"web":[{"path":"apps/web/src/router.ts","line":5,"endLine":27},{"path":"apps/web/src/features/auth/api.client.ts","line":9,"endLine":31}],"control":[{"path":"apps/control/src/app.ts","line":168,"endLine":223},{"path":"apps/control/src/modules/nodes/store.ts","line":45,"endLine":80},{"path":"apps/control/src/modules/certificates/renewal.ts","line":8,"endLine":43}],"mongo":[{"path":"apps/control/src/core/mongodb.ts","line":1,"endLine":40},{"path":"apps/control/src/modules/nodes/store.ts","line":45,"endLine":80},{"path":"apps/control/src/modules/memberships/store.ts","line":19,"endLine":49}],"redis":[{"path":"apps/control/src/modules/account/session.ts","line":7,"endLine":22},{"path":"apps/control/src/modules/auth/session.ts","line":9,"endLine":25}],"agent":[{"path":"apps/node-agent/src/main.ts","line":20,"endLine":68},{"path":"apps/node-agent/src/main.ts","line":114,"endLine":130},{"path":"apps/node-agent/src/control/reporting.ts","line":5,"endLine":27}],"host":[{"path":"apps/control/src/modules/provisioning/handlers.ts","line":25,"endLine":59},{"path":"apps/node-agent/src/runtime/docker.ts","line":5,"endLine":30},{"path":"apps/node-agent/src/main.ts","line":26,"endLine":63}],"state":[{"path":"apps/node-agent/src/control/reporting.ts","line":5,"endLine":27},{"path":"apps/node-agent/src/reconcile/configuration.ts","line":195,"endLine":223},{"path":"apps/control/src/modules/provisioning/compose.ts","line":65,"endLine":99}],"xray":[{"path":"apps/control/src/modules/provisioning/compose.ts","line":82,"endLine":99},{"path":"apps/node-agent/src/xray/users.ts","line":59,"endLine":95},{"path":"apps/node-agent/src/xray/client.ts","line":52,"endLine":75}],"client":[{"path":"apps/control/src/modules/subscriptions/handlers.ts","line":22,"endLine":59},{"path":"apps/control/src/modules/subscriptions/endpoints.ts","line":117,"endLine":136},{"path":"apps/control/src/modules/provisioning/compose.ts","line":82,"endLine":93}],"internet":[{"path":"packages/contracts/src/index.ts","line":270,"endLine":274}],"certservices":[{"path":"apps/control/src/modules/certificates/cloudflare.ts","line":12,"endLine":42},{"path":"apps/control/src/modules/certificates/acme.ts","line":88,"endLine":108},{"path":"apps/control/src/modules/certificates/configuration.ts","line":4,"endLine":9}]}}</script>
+
+    <script id="archify-source-evidence-data" type="application/json">{"schemaVersion":1,"verified":true,"repository":{"url":"https://github.com/danielsss/aurelix","revision":"18bca30e67166a44ee7f5b59f6014a15d9093a0b","shortRevision":"18bca30","label":"danielsss/aurelix","href":"https://github.com/danielsss/aurelix/tree/18bca30e67166a44ee7f5b59f6014a15d9093a0b"},"referenceCount":21,"nodes":{"web":[{"path":"apps/web/src/main.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/web/src/main.ts#L1-L8"}],"control":[{"path":"apps/control/src/app.ts","line":362,"endLine":364,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/app.ts#L362-L364"},{"path":"apps/control/src/app.ts","line":443,"endLine":458,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/app.ts#L443-L458"},{"path":"apps/control/src/modules/agents/socket.server.ts","line":37,"endLine":56,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/agents/socket.server.ts#L37-L56"}],"mongo":[{"path":"apps/control/src/core/mongodb.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/core/mongodb.ts#L1-L8"},{"path":"apps/control/src/modules/fulfillment/store.ts","line":40,"endLine":53,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/fulfillment/store.ts#L40-L53"}],"redis":[{"path":"apps/control/src/core/redis.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/core/redis.ts#L1-L8"},{"path":"apps/control/src/modules/online-ips/store.ts","line":37,"endLine":48,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/online-ips/store.ts#L37-L48"}],"stripe":[{"path":"apps/control/src/core/stripe.ts","line":8,"endLine":25,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/core/stripe.ts#L8-L25"},{"path":"apps/control/src/modules/payments/checkout.ts","line":282,"endLine":311,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/payments/checkout.ts#L282-L311"}],"cloud":[{"path":"apps/control/src/core/tencent-cloud.ts","line":33,"endLine":47,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/core/tencent-cloud.ts#L33-L47"},{"path":"apps/control/src/modules/fulfillment/worker.ts","line":123,"endLine":148,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/fulfillment/worker.ts#L123-L148"}],"ssh":[{"path":"apps/control/src/modules/provisioning/deployment.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/provisioning/deployment.ts#L1-L8"},{"path":"apps/control/src/modules/optimization/host.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/optimization/host.ts#L1-L8"}],"agent":[{"path":"apps/node-agent/src/main.ts","line":118,"endLine":139,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/node-agent/src/main.ts#L118-L139"},{"path":"apps/node-agent/src/reconcile/configuration.ts","line":164,"endLine":228,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/node-agent/src/reconcile/configuration.ts#L164-L228"}],"xray":[{"path":"apps/control/src/modules/provisioning/compose.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/provisioning/compose.ts#L1-L8"},{"path":"apps/node-agent/src/main.ts","line":26,"endLine":50,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/node-agent/src/main.ts#L26-L50"}],"client":[{"path":"packages/contracts/src/protocols.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/packages/contracts/src/protocols.ts#L1-L8"},{"path":"apps/control/src/modules/subscriptions/endpoints.ts","line":1,"endLine":8,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/apps/control/src/modules/subscriptions/endpoints.ts#L1-L8"}],"internet":[{"path":"packages/contracts/src/index.ts","line":273,"endLine":327,"href":"https://github.com/danielsss/aurelix/blob/18bca30e67166a44ee7f5b59f6014a15d9093a0b/packages/contracts/src/index.ts#L273-L327"}]}}</script>
     <script id="archify-i18n-data" type="application/json">{"locale":"zh-CN","messages":{"viewer.kind.frontend":"前端","viewer.kind.backend":"后端","viewer.kind.database":"数据库","viewer.kind.cloud":"云服务","viewer.kind.security":"安全","viewer.kind.messagebus":"消息总线","viewer.kind.external":"外部系统","viewer.kind.neutral":"中性","viewer.kind.node":"节点","viewer.kind.start":"开始","viewer.kind.active":"活动","viewer.kind.waiting":"等待","viewer.kind.decision":"决策","viewer.kind.success":"成功","viewer.kind.failure":"失败","viewer.toolbar.actions":"图表操作","viewer.diagnosis.button":"架构诊断","viewer.diagnosis.title":"架构诊断","viewer.diagnosis.local":"Archify 自带，在本机运行","viewer.diagnosis.starMapTitle":"环形星图","viewer.diagnosis.starMap":"用环形星图查看文件和函数之间的依赖关系。","viewer.diagnosis.modelTitle":"可旋转 3D 模型","viewer.diagnosis.model":"旋转 3D 模型，查看各模块是怎么连在一起的。","viewer.diagnosis.countsTitle":"组件问题数","viewer.diagnosis.counts":"在这张图上查看各组件的问题数，找出依赖最密集的区域、循环依赖，以及图中没画出的依赖。","viewer.diagnosis.findingsTitle":"源码与 AI 修复","viewer.diagnosis.findings":"每条发现都能点开查看对应的源码，也能交给 AI 作为修复任务。","viewer.diagnosis.ask":"对你的 AI 助手说：","viewer.diagnosis.prompt":"用 Archify 为当前项目生成架构图，并启动架构诊断","viewer.diagnosis.copy":"复制提示词","viewer.theme.toggle.title":"切换主题（T）","viewer.theme.toggle":"切换颜色主题","viewer.theme.dark":"深色","viewer.theme.light":"浅色","viewer.preset.choose.title":"选择视觉风格（S 循环切换）","viewer.preset.choose":"选择视觉风格","viewer.preset.style":"风格","viewer.preset.menu":"视觉风格","viewer.preset.identity":"视觉表达","viewer.preset.cycles":"循环切换","viewer.preset.classic":"经典","viewer.preset.classic.short":"经典","viewer.preset.classic.hint":"稳定的技术默认风格","viewer.preset.flow":"信号流","viewer.preset.flow.short":"流动","viewer.preset.flow.hint":"突出动态流向","viewer.preset.blueprint":"蓝图","viewer.preset.blueprint.hint":"工程评审","viewer.preset.editorial":"编辑风格","viewer.preset.editorial.hint":"适合发布与上线说明","viewer.preset.badge.signalFlow":"信号流","viewer.preset.badge.blueprint":"蓝图 / 修订 01","viewer.preset.badge.editorial":"编辑风格 / 现场笔记","viewer.preset.badge.editorialPlate":"ARCHIFY / 图版 04","viewer.preset.current":"当前视觉风格：{style}。选择视觉风格","viewer.motion.live":"动态","viewer.motion.still":"静态","viewer.motion.pause":"暂停动效","viewer.motion.resume":"恢复动效","viewer.motion.reduced":"已根据减少动态效果偏好暂停动效","viewer.motion.hidden":"页面不可见时已暂停动效","viewer.motion.yielding":"暂停动效；当前让位于{owner}","viewer.motion.yielding.title":"动态预览已启用 · 正在让位于{owner}","viewer.owner.route":"路径探测","viewer.owner.lens":"语义透镜","viewer.owner.relationship":"关系预览","viewer.owner.intent":"意图追踪","viewer.owner.focus":"语义聚焦","viewer.owner.legend":"图例预览","viewer.owner.reader":"读者交互","viewer.present.enter":"进入演示模式","viewer.present.enter.title":"演示模式（F）","viewer.present.exit":"退出演示模式","viewer.present.exit.title":"退出演示模式（F 或 Escape）","viewer.present.present":"演示","viewer.present.exit.label":"退出","viewer.export.button":"导出","viewer.export.button.title":"导出图表（E）","viewer.export.diagram":"导出图表","viewer.export.menu":"导出","viewer.export.subtitle":"便携、整洁的输出","viewer.export.share":"分享","viewer.export.shareCard":"分享卡片","viewer.export.routeShareCard":"路径分享卡片","viewer.export.reachShareCard":"可达范围分享卡片","viewer.export.copyDiagram":"复制图表","viewer.export.clipboardPng":"复制 PNG 到剪贴板","viewer.export.raster":"位图","viewer.export.image":"图像","viewer.export.lossless":"无损图像","viewer.export.compact":"紧凑图像","viewer.export.modern":"现代图像格式","viewer.export.vectorMotion":"矢量与动效","viewer.export.vectorMotion.heading":"矢量与动效","viewer.export.editable":"可编辑矢量图","viewer.export.svg.auto":"SVG · 自动","viewer.export.svg.auto.hint":"匹配宿主主题","viewer.export.svg.light":"SVG · 浅色","viewer.export.svg.light.hint":"始终浅色","viewer.export.svg.dark":"SVG · 深色","viewer.export.svg.dark.hint":"始终深色","viewer.export.motion6s":"6 秒动效","viewer.export.unsupported":"当前浏览器不支持","viewer.export.clipboardUnsupported":"当前浏览器不支持写入图片剪贴板","viewer.export.clipboardUnsupported.short":"此浏览器不支持写入图片剪贴板。","viewer.export.motionUnavailable":"当前浏览器无法录制动效","viewer.export.webmUnavailable":"当前浏览器不支持 WebM","viewer.export.failed":"导出失败：{message}","viewer.export.unknownVariant":"未知的分享卡片类型：{variant}","viewer.export.routeRequired":"请先追踪路径，再导出路径分享卡片","viewer.export.reachRequired":"请先追踪编写可达范围，再导出可达范围分享卡片","viewer.export.unknown":"未知错误","viewer.export.routeFailed":"路径分享卡片导出失败：{message}","viewer.export.reachFailed":"可达范围分享卡片导出失败：{message}","viewer.export.copyFailed":"复制失败：{message}","viewer.export.copiedPng":"已将 PNG 复制到剪贴板","viewer.export.downloadedRoute":"已下载路径分享卡片","viewer.export.downloadedReach":"已下载可达范围分享卡片","viewer.export.downloadedWebm":"已下载 WebM","viewer.export.recording":"正在录制 6 秒动效…","viewer.export.card.routeSummary.one":"路径：{source} → {target} · {count} 步","viewer.export.card.routeSummary.other":"路径：{source} → {target} · {count} 步","viewer.export.card.reachSummary":"从{origin}开始的编写{direction} · {nodes} · {links} · 最深 {hops}","viewer.export.card.node.one":"{count} 个节点","viewer.export.card.node.other":"{count} 个节点","viewer.export.card.link.one":"{count} 条连接","viewer.export.card.link.other":"{count} 条连接","viewer.export.card.hop.one":"{count} 跳","viewer.export.card.hop.other":"{count} 跳","viewer.export.card.routeBadge":"ARCHIFY · 路径 · {hops}","viewer.export.card.reachBadge":"ARCHIFY · {direction}可达范围","viewer.export.direction.upstream":"上游","viewer.export.direction.downstream":"下游","viewer.export.error.canvasUnavailable":"无法为{label}使用画布","viewer.export.error.contextUnavailable":"无法为{label}创建二维画布上下文","viewer.export.error.toBlobUnavailable":"{label}无法使用 canvas.toBlob","viewer.export.error.toBlobNull":"{label}的 canvas.toBlob 未返回数据","viewer.export.error.variantsCombined":"无法同时组合多种分享卡片类型","viewer.export.error.viewerState":"分享卡片导出无法移除临时 Viewer 状态","viewer.export.error.routeState":"路径卡片导出无法安全保留已解析路径","viewer.export.error.reachState":"可达范围卡片导出无法安全保留编写的可达范围","viewer.export.error.webmRequirements":"WebM 动效导出需要追踪动画及浏览器 MediaRecorder 支持","viewer.export.error.mediaRecorder":"MediaRecorder 录制失败","viewer.export.error.emptyWebm":"MediaRecorder 生成了空的 WebM","viewer.export.error.webmBackground":"无法为 WebM 导出加载 SVG 背景","viewer.guide.title":"探索此系统","viewer.focus.selectedNodes":"已选择 {count} 个节点","viewer.guide.eyebrow":"图表指南","viewer.guide.close":"关闭图表指南","viewer.guide.inspecting":"正在检查已编译语义","viewer.guide.actions":"图表探索操作","viewer.guide.find":"查找任意节点","viewer.guide.find.hint":"搜索标签、职责、类型和稳定 ID。","viewer.guide.route":"追踪路径","viewer.guide.route.aria":"追踪有向路径","viewer.guide.route.hint":"查看两个语义节点如何按编写方向连接。","viewer.guide.map":"查看完整系统","viewer.guide.map.hint":"打开带实时视口和稳定节点的语义雷达。","viewer.guide.lens":"比较语义类型","viewer.guide.lens.hint":"统计角色、显示流量并比较直接编写的连接。","viewer.guide.present":"进入演示模式","viewer.guide.present.hint":"让实时图表占满视口，同时不改变导出。","viewer.guide.shortcuts":"其他键盘快捷键","viewer.guide.shortcut.export":"导出","viewer.guide.shortcut.theme":"主题","viewer.guide.shortcut.style":"风格","viewer.guide.shortcut.reset":"重置","viewer.guide.shortcut.zoomIn":"放大","viewer.guide.shortcut.zoomOut":"缩小","viewer.guide.shortcut.close":"关闭","viewer.guide.credit":"觉得好用？在 GitHub 给 Archify 点个 Star","viewer.guide.star":"Star","viewer.feedback.label":"反馈与支持","viewer.feedback.tagline":"把你想理解、规划或分享的事，变成可以互动的可视化作品。","viewer.feedback.trigger":"反馈","viewer.feedback.issue":"提交 Issue","viewer.feedback.issueHint":"反馈问题或功能建议","viewer.feedback.email":"发邮件反馈","viewer.feedback.copyEmail":"复制邮箱地址","viewer.feedback.starPrompt":"如果 Archify 帮到了你","viewer.feedback.star":"点个 Star","viewer.feedback.starLabel":"在 GitHub 给 Archify 点 Star","viewer.feedback.starTitle":"在 GitHub 支持 Archify","viewer.feedback.starBody":"你的每一颗 Star，都是我们持续开源打磨的最大动力。","viewer.guide.facts":"{nodes} · {relationships}","viewer.guide.fact.node.one":"{count} 个语义节点","viewer.guide.fact.node.other":"{count} 个语义节点","viewer.guide.fact.relationship.one":"{count} 条关系","viewer.guide.fact.relationship.other":"{count} 条关系","viewer.guide.open":"打开图表指南","viewer.finder.title":"查找节点","viewer.finder.close":"关闭节点查找器","viewer.finder.placeholder":"搜索标签或 ID","viewer.finder.search":"搜索图表节点","viewer.finder.results":"图表节点","viewer.finder.empty":"没有匹配的节点","viewer.finder.result.focus":"聚焦{label}","viewer.finder.result.routeStart":"选择{label}作为路径起点","viewer.finder.result.routeTarget":"选择{label}作为路径终点，{links}","viewer.finder.status.empty":"没有匹配的节点","viewer.finder.status.count.one":"{count} 个匹配节点","viewer.finder.status.count.other":"{count} 个匹配节点","viewer.finder.noun.nodes":"个节点","viewer.finder.link.one":"{count} 条连接","viewer.finder.link.other":"{count} 条连接","viewer.finder.result.focus.one":"聚焦{label}，{count} 条相关连接","viewer.finder.result.focus.other":"聚焦{label}，{count} 条相关连接","viewer.finder.status.filtered":"{visible}/{available} {noun}","viewer.finder.status.all":"{available} {noun}","viewer.passport.eyebrow":"语义护照","viewer.passport.metadata":"节点元数据","viewer.passport.evidence":"已验证的源代码证据","viewer.passport.verified":"已验证来源","viewer.passport.verificationScope":"已按固定修订版本验证本地 Git 证据，未检查远程访问权限。","viewer.passport.payload":"载荷","viewer.passport.payload.role.request":"请求","viewer.passport.payload.role.response":"响应","viewer.passport.payload.role.flow":"数据流","viewer.passport.payload.diff":"新增 {added} · 删除 {removed} · 修改 {modified} · 未变 {unchanged}","viewer.passport.payload.unchanged":"{count} 个未变字段","viewer.passport.payload.sample":"示例载荷（只读）","viewer.passport.payload.after":"变更后的载荷（只读）","viewer.passport.payload.before":"变更前的载荷（只读）","viewer.passport.payload.field.added":"新增 {path}：{after}","viewer.passport.payload.field.removed":"删除 {path}：{before}","viewer.passport.payload.field.modified":"修改 {path}：{before} → {after}","viewer.passport.payload.field.unchanged":"{path}：{after}","viewer.passport.reach":"编写可达范围","viewer.passport.reach.trace":"追踪编写的可达性","viewer.passport.upstream":"上游","viewer.passport.downstream":"下游","viewer.passport.upstream.trace":"追踪上游编写可达性","viewer.passport.downstream.trace":"追踪下游编写可达性","viewer.passport.close":"关闭语义护照","viewer.passport.move":"移动语义护照。可拖动、使用方向键移动，或按 Home 恢复自动位置。","viewer.passport.copy":"复制链接","viewer.passport.copy.focus":"复制聚焦节点的链接","viewer.passport.relations":"关系","viewer.passport.relations.show":"显示关联关系","viewer.passport.relations.hide":"隐藏关联关系","viewer.passport.relations.list":"关联关系","viewer.passport.copyRelation":"复制关系","viewer.passport.copyNode":"复制节点","viewer.passport.copyPinned":"复制固定关系的链接","viewer.passport.copySource":"复制来源节点的链接","viewer.passport.copy.focused.success":"已复制聚焦节点链接","viewer.passport.copy.pinned.success":"已复制固定关系链接","viewer.passport.copy.focused.failed":"无法复制聚焦节点链接","viewer.passport.copy.pinned.failed":"无法复制固定关系链接","viewer.passport.relationship.none":"没有关联关系","viewer.passport.relationship.count.one":"{count} 条关系","viewer.passport.relationship.count.other":"{count} 条关系","viewer.passport.relationship.show.one":"显示 {count} 条关联关系","viewer.passport.relationship.show.other":"显示 {count} 条关联关系","viewer.passport.relationship.summary":"{out} 条出向 · {in} 条入向{loops}","viewer.passport.relationship.loops":" · {count} 条自环","viewer.passport.relationship.explorer":"直接关系浏览器","viewer.passport.relationship.help":"使用方向键浏览关系。按 Enter 或空格键固定详情；按 Escape 清除。","viewer.passport.relationship.loopsBack":"回环","viewer.passport.relationship.connectsTo":"连接到","viewer.passport.relationship.connectsFrom":"连接自","viewer.passport.relationship.pinned":"已固定关系 · {from} → {to} · {label}","viewer.passport.relationship.inspect":"检查第 {index}/{total} 条关系：{from} 到 {to}，{label}。按 Enter 查看详情。","viewer.passport.relationship.group.out":"出向","viewer.passport.relationship.group.in":"入向","viewer.passport.relationship.group.loop":"自环","viewer.passport.relationship.row":"{group}：{relationship}，{neighbor}","viewer.passport.relationship.direction.out":"出 →","viewer.passport.relationship.direction.in":"← 入","viewer.passport.relationship.direction.loop":"自环","viewer.passport.sourceCount.one":"{count} 个已验证来源引用","viewer.passport.sourceCount.other":"{count} 个已验证来源引用","viewer.passport.repository.open":"打开已验证的仓库修订版本 {revision}","viewer.passport.source.open":"打开修订版本 {revision} 中已验证的来源 {path}","viewer.passport.source.openLink":"打开 ↗","viewer.passport.reach.upstream.one":"追踪 {count} 个上游编写节点","viewer.passport.reach.upstream.other":"追踪 {count} 个上游编写节点","viewer.passport.reach.downstream.one":"追踪 {count} 个下游编写节点","viewer.passport.reach.downstream.other":"追踪 {count} 个下游编写节点","viewer.passport.reach.noUpstream":"没有上游编写节点","viewer.passport.reach.noDownstream":"没有下游编写节点","viewer.passport.reach.status":"{direction} · {nodes} 个节点 · {links} 条连接 · 最深 {hops} 跳","viewer.route.eyebrow":"路径","viewer.route.start":"点击路径的起点","viewer.route.start.find":"查找起点","viewer.route.start.find.aria":"查找路径起点","viewer.route.copy":"复制链接","viewer.route.copy.aria":"复制已追踪路径的链接","viewer.route.clear":"清除","viewer.route.clear.aria":"清除路径探测","viewer.route.traced":"路径","viewer.route.pickTwo":"在图上点两个节点","viewer.route.pickOne":"在图上点一个节点","viewer.route.controls":"路径旅程控制","viewer.route.previous":"上一个路径位置","viewer.route.play":"播放路径旅程","viewer.route.pause":"暂停路径旅程","viewer.route.replay":"重播路径旅程","viewer.route.next":"下一个路径位置","viewer.route.journey":"旅程","viewer.route.pause.label":"暂停","viewer.route.replay.label":"重播","viewer.route.overview":"总览","viewer.route.overview.aria":"显示完整路径总览","viewer.route.instructions":"先点起点，再点终点，沿箭头方向找路。","viewer.route.destination":"从{label}出发，走到哪里？","viewer.route.destination.find":"查找目标","viewer.route.destination.find.aria":"查找可达的路径目标","viewer.route.differentDestination":"选择其他目标","viewer.route.distinct":"请选两个不同的节点。","viewer.route.unreachable":"走不到{label}","viewer.route.unreachable.detail":"沿箭头方向，从{source}走不到{target}。请选一个高亮节点。","viewer.route.start.instructions":"接着选终点，能走到的节点会亮起。","viewer.route.copy.success":"已复制路径链接","viewer.route.copy.failed":"无法复制路径链接","viewer.route.position":"路径位置 {index}/{total}：{label}","viewer.route.step":"第 {index}/{total} 步 · {phase} · {label}","viewer.route.motionRequired":"自动旅程需要动态模式","viewer.route.trigger.clear":"清除已追踪路径","viewer.route.overview.status":"{nodes} · {hops} · 最短路径","viewer.route.overview.node.one":"{count} 个节点","viewer.route.overview.node.other":"{count} 个节点","viewer.route.overview.hop.one":"{count} 步","viewer.route.overview.hop.other":"{count} 步","viewer.route.phase.playing":"播放中","viewer.route.phase.complete":"已完成","viewer.route.phase.inspecting":"检查中","viewer.route.destination.count.one":"有 {count} 个能走到的节点已高亮，点一下。","viewer.route.destination.count.other":"有 {count} 个能走到的节点已高亮，点一个。","viewer.route.noOutgoing":"这个节点没有向外的箭头。清除后换一个起点。","viewer.route.result.title":"{source} 到 {target}","viewer.route.finder.source.title":"选择路径起点","viewer.route.finder.source.placeholder":"搜索路径来源","viewer.route.finder.source.empty":"没有匹配的路径来源","viewer.route.finder.source.results":"可作为路径起点的节点","viewer.route.finder.source.noun":"个路径来源","viewer.route.finder.source.badge":"起点","viewer.route.finder.target.title":"从{label}出发的目标","viewer.route.finder.target.placeholder":"搜索可达目标","viewer.route.finder.target.empty":"没有匹配的可达目标","viewer.route.finder.target.results":"可达路径目标","viewer.route.finder.target.noun":"个可达目标","viewer.route.hop.one":"{count} 跳","viewer.route.hop.other":"{count} 跳","viewer.lens.eyebrow":"语义透镜","viewer.lens.title":"比较系统角色","viewer.lens.close":"关闭语义透镜","viewer.lens.instruction":"最多选择两种语义类型。选择一种可显示其真实流量；选择两种只比较直接编写的关系。","viewer.lens.kinds":"语义类型","viewer.lens.choose":"选择一种类型以检查其节点和相连关系。","viewer.lens.copy":"复制语义透镜链接","viewer.lens.clear":"清除语义透镜","viewer.lens.open":"打开语义透镜","viewer.lens.openActive":"打开当前语义透镜","viewer.lens.legend":"语义图例","viewer.lens.legend.inspect.one":"检查{label}，{count} 个节点","viewer.lens.legend.inspect.other":"检查{label}，{count} 个节点","viewer.lens.kind.count.one":"{label}，{count} 个节点","viewer.lens.kind.count.other":"{label}，{count} 个节点","viewer.lens.compare.one":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.compare.other":"{first} → {second}：{forward} · {second} → {first}：{reverse} · 共 {count} 条直接关系","viewer.lens.single":"{nodes} · {relationships} · 已连接节点保持可见","viewer.lens.node.one":"{count} 个{label}节点","viewer.lens.node.other":"{count} 个{label}节点","viewer.lens.relationship.one":"{count} 条相连关系","viewer.lens.relationship.other":"{count} 条相连关系","viewer.radar.title":"语义雷达","viewer.radar.building":"正在构建总览","viewer.radar.openFull":"打开完整语义雷达","viewer.radar.open":"打开雷达","viewer.radar.close":"关闭语义雷达","viewer.radar.surface":"图表总览。点击节点进行聚焦，或使用方向键平移。","viewer.radar.click":"点击节点","viewer.radar.drag":"拖动平移","viewer.radar.space":"语义雷达需要更多地图可见空间。","viewer.radar.nodes":"语义图表雷达节点","viewer.radar.focus":"从语义雷达聚焦{label}","viewer.radar.status":"{count} 个节点 · {viewport}","viewer.radar.fullMap":"{count} 个节点 · 完整地图","viewer.radar.compacted":"已收紧雷达，避免遮挡语义护照或地图控件。","viewer.radar.cancelWaiting":"取消等待更多地图空间的语义雷达","viewer.radar.needsSpace":"语义雷达需要更多可见地图空间","viewer.radar.viewport.full":"完整地图","viewer.radar.viewport.width":"宽度 {percent}%","viewer.radar.viewport.scale":"视口 {percent}%","viewer.nav.controls":"图表视图控制","viewer.nav.route":"追踪有向路径","viewer.nav.route.title":"追踪路径（R）","viewer.nav.route.short":"路径","viewer.nav.radar":"打开语义雷达","viewer.nav.radar.title":"语义雷达（M）","viewer.nav.radar.short":"地图","viewer.nav.lens":"打开语义透镜","viewer.nav.lens.title":"语义透镜（L）","viewer.nav.lens.short":"透镜","viewer.nav.find":"查找节点","viewer.nav.find.title":"查找节点（/）","viewer.outline.title":"节点索引","viewer.rail.show":"要点与索引","viewer.rail.controls":"侧栏","viewer.rail.collapse":"收起侧栏","viewer.rail.bottom":"移到图下方","viewer.rail.right":"移到图右侧","viewer.nav.guide":"打开图表指南","viewer.nav.guide.title":"图表指南（?）","viewer.nav.zoomOut":"缩小","viewer.nav.zoomOut.title":"缩小（-）","viewer.nav.reset":"重置图表视图","viewer.nav.reset.title":"重置视图（0）","viewer.nav.read":"阅读","viewer.nav.zoomIn":"放大","viewer.nav.zoomIn.title":"放大（+）","viewer.nav.camera":"{hint}。重置图表视图","viewer.nav.camera.title":"{semantic}{hint} · 重置视图（0）","viewer.nav.camera.semantic":"语义相机已启用 · ","viewer.nav.level.map":"概览","viewer.nav.level.read":"阅读","viewer.nav.level.full":"完整","viewer.nav.level.auto":"自动","viewer.nav.detail.map":"放大以显示关系标签和节点上下文","viewer.nav.detail.read":"再次放大以显示标签和注释","viewer.nav.detail.full":"完整图表详情","viewer.intent.summary":"{label}。{out} 条出向，{in} 条入向{loops}。共 {total} 条连接。按 Enter 查看详情。","viewer.intent.loops":"，{count} 条自环","viewer.common.copied":"已复制","viewer.common.copyFailed":"复制失败","viewer.common.copyLink":"复制链接","viewer.common.clear":"清除","viewer.common.close":"关闭","viewer.passport.explain":"解释","viewer.passport.explain.show":"显示此节点的解释","viewer.passport.explanation":"解释","viewer.passport.explanation.back":"{label} 的解释。激活以返回语义护照","viewer.passport.explanation.backLink":"返回语义护照","viewer.passport.drilldowns":"子图","viewer.passport.drilldowns.list":"打开子图","viewer.passport.drilldowns.hint":"Ctrl+单击或双击打开列表第一项","viewer.passport.drilldowns.open":"打开{label}","viewer.passport.back":"返回上一级","viewer.passport.back.aria":"返回父级图","viewer.nav.back":"返回","viewer.nav.back.title":"返回父级图"}}</script>
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1508 920" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">Aurelix 总体架构 · 2026-11-23</title>
+      <svg viewBox="0 0 1072 978" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">Aurelix 系统架构 · 2026-12-05</title>
         <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
         <!-- Definitions -->
         <defs>
@@ -6224,305 +6224,299 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="受管节点 VPS · 独立 Agent 与 Xray 容器" x="508" y="316" width="747" height="378" rx="12" class="c-region" stroke-width="1"/>
+
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 881.5 108 L 881.5 176" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="web" data-edge-to="control" data-edge-label="HTTP API" data-edge-key="0" data-edge-id="web-api" data-composition-points="881.5,108;881.5,176" data-composition-crossover="halo" data-composition-independent="true" d="M 881.5 108 L 881.5 176" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 598 132 L 598 220" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="web" data-edge-to="control" data-edge-label="HTTP / 客服实时" data-edge-key="0" data-edge-id="web-control" data-composition-points="598,132;598,220" data-composition-crossover="halo" data-composition-independent="true" d="M 598 132 L 598 220" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 792 205 L 231 205 Q 223 205 223 213 L 223 490" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control" data-edge-to="mongo" data-edge-label="业务读写" data-edge-key="1" data-edge-id="control-mongo" data-composition-points="792,205;223,205;223,490" data-composition-crossover="halo" data-composition-independent="true" d="M 792 205 L 231 205 Q 223 205 223 213 L 223 490" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 520 242 L 504 242 Q 496 242 496 234 L 496 98 Q 496 90 488 90 L 327 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="mongo" data-edge-label="读写" data-edge-key="1" data-edge-id="control-mongo" data-composition-points="520,242;496,242;496,90;327,90" data-composition-crossover="halo" data-composition-independent="true" d="M 520 242 L 504 242 Q 496 242 496 234 L 496 98 Q 496 90 488 90 L 327 90" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 792 227 L 381.5 227 Q 373.5 227 373.5 235 L 373.5 490" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control" data-edge-to="redis" data-edge-label="会话读写" data-edge-key="2" data-edge-id="control-redis" data-composition-points="792,227;373.5,227;373.5,490" data-composition-crossover="halo" data-composition-independent="true" d="M 792 227 L 381.5 227 Q 373.5 227 373.5 235 L 373.5 490" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 520 256 L 302 256" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="redis" data-edge-label="会话 / 观测" data-edge-key="2" data-edge-id="control-redis" data-composition-points="520,256;302,256" data-composition-crossover="halo" data-composition-independent="true" d="M 520 256 L 302 256" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 852.45 248 L 852.45 253.5 Q 852.45 259 846.95 259 L 624.55 259 Q 616.55 259 616.55 267 L 616.55 474" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control" data-edge-to="agent" data-edge-label="Socket 指令" data-edge-key="3" data-edge-id="control-agent" data-composition-points="852.45,248;852.45,259;616.55,259;616.55,474" data-composition-crossover="halo" data-composition-independent="true" d="M 852.45 248 L 852.45 253.5 Q 852.45 259 846.95 259 L 624.55 259 Q 616.55 259 616.55 267 L 616.55 474" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 520 270 L 425 270 Q 417 270 417 278 L 417 538 Q 417 546 409 546 L 314 546" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="stripe" data-edge-label="支付核验" data-edge-key="3" data-edge-id="control-stripe" data-composition-points="520,270;417,270;417,546;314,546" data-composition-crossover="halo" data-composition-independent="true" d="M 520 270 L 425 270 Q 417 270 417 278 L 417 538 Q 417 546 409 546 L 314 546" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 644.55 474 L 644.55 295 Q 644.55 287 652.55 287 L 859.5 287 Q 867.5 287 867.5 279 L 867.5 248" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agent" data-edge-to="control" data-edge-label="Socket 上报 / ACK" data-edge-key="4" data-edge-id="agent-control" data-composition-points="644.55,474;644.55,287;867.5,287;867.5,248" data-composition-crossover="halo" data-composition-independent="true" d="M 644.55 474 L 644.55 295 Q 644.55 287 652.55 287 L 859.5 287 Q 867.5 287 867.5 279 L 867.5 248" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 249 L 860 249" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="cloud" data-edge-label="查询 / 条件采购" data-edge-key="4" data-edge-id="control-cloud" data-composition-points="680,249;860,249" data-composition-crossover="halo" data-composition-independent="true" d="M 680 249 L 860 249" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 896.55 248 L 896.55 346" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control" data-edge-to="host" data-edge-label="SSH 部署 / 维护" data-edge-key="5" data-edge-id="control-host" data-composition-points="896.55,248;896.55,346" data-composition-crossover="halo" data-composition-independent="true" d="M 896.55 248 L 896.55 346" class="a-dashed" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 263 L 828 263 Q 836 263 836 271 L 836 525 Q 836 533 844 533 L 860 533" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="ssh" data-edge-label="显式任务" data-edge-key="5" data-edge-id="control-ssh" data-composition-points="680,263;836,263;836,533;860,533" data-composition-crossover="halo" data-composition-independent="true" d="M 680 263 L 828 263 Q 836 263 836 271 L 836 525 Q 836 533 844 533 L 860 533" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 735 490 L 816 490 Q 824 490 824 482 L 824 406" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agent" data-edge-to="host" data-edge-label="Docker socket" data-edge-key="6" data-edge-id="agent-host" data-composition-points="735,490;824,490;824,406" data-composition-crossover="halo" data-composition-independent="true" d="M 735 490 L 816 490 Q 824 490 824 482 L 824 406" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 860 547 L 680 547" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ssh" data-edge-to="agent" data-edge-label="Compose 部署" data-edge-key="6" data-edge-id="ssh-agent" data-composition-points="860,547;680,547" data-composition-crossover="halo" data-composition-independent="true" d="M 860 547 L 680 547" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 963 406 L 963 488 Q 963 496 971 496 L 1076 496" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="host" data-edge-to="xray" data-edge-label="重启 / 重建" data-edge-key="7" data-edge-id="host-xray" data-composition-points="963,406;963,496;1076,496" data-composition-crossover="halo" data-composition-independent="true" d="M 963 406 L 963 488 Q 963 496 971 496 L 1076 496" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 607 292 L 607 510" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="control" data-edge-to="agent" data-edge-label="配置 / 查询 + ACK" data-edge-key="7" data-edge-id="control-agent" data-composition-points="607,292;607,510" data-composition-crossover="halo" data-composition-independent="true" d="M 607 292 L 607 510" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 735 514 L 1076 514" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agent" data-edge-to="xray" data-edge-label="私网 gRPC" data-edge-key="8" data-edge-id="agent-xray" data-composition-points="735,514;1076,514" data-composition-crossover="halo" data-composition-independent="true" d="M 735 514 L 1076 514" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 593 510 L 593 292" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agent" data-edge-to="control" data-edge-label="状态 / 用量 / IP" data-edge-key="8" data-edge-id="agent-control" data-composition-points="593,510;593,292" data-composition-crossover="halo" data-composition-independent="true" d="M 593 510 L 593 292" class="a-dashed" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 735 530 L 809 530 Q 817 530 817 538 L 817 614" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agent" data-edge-to="state" data-edge-label="原子写入" data-edge-key="9" data-edge-id="agent-state" data-composition-points="735,530;817,530;817,614" data-composition-crossover="halo" data-composition-independent="true" d="M 735 530 L 809 530 Q 817 530 817 538 L 817 614" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 600 582 L 600 680" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agent" data-edge-to="xray" data-edge-label="gRPC / 本机 Docker" data-edge-key="9" data-edge-id="agent-xray" data-composition-points="600,582;600,680" data-composition-crossover="halo" data-composition-independent="true" d="M 600 582 L 600 680" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 986 630 L 1084 630 Q 1092 630 1092 622 L 1092 540" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="state" data-edge-to="xray" data-edge-label="只读配置卷" data-edge-key="10" data-edge-id="state-xray" data-composition-points="986,630;1092,630;1092,540" data-composition-crossover="halo" data-composition-independent="true" d="M 986 630 L 1084 630 Q 1092 630 1092 622 L 1092 540" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 860 710 L 669 710" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="client" data-edge-to="xray" data-edge-label="代理连接" data-edge-key="10" data-edge-id="client-xray" data-composition-points="860,710;669,710" data-composition-crossover="halo" data-composition-independent="true" d="M 860 710 L 669 710" class="a-emphasis" data-animate="edge" style="--step:10" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1043.5 108 L 1043.5 184 Q 1043.5 192 1035.5 192 L 971 192" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="client" data-edge-to="control" data-edge-label="HTTPS 订阅" data-edge-key="11" data-edge-id="client-subscription" data-composition-points="1043.5,108;1043.5,192;971,192" data-composition-crossover="halo" data-composition-independent="true" d="M 1043.5 108 L 1043.5 184 Q 1043.5 192 1035.5 192 L 971 192" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1101 108 L 1101 480" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="client" data-edge-to="xray" data-edge-label="代理流量" data-edge-key="12" data-edge-id="client-proxy" data-composition-points="1101,108;1101,480" data-composition-crossover="halo" data-composition-independent="true" d="M 1101 108 L 1101 480" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1150.5 540 L 1150.5 800 Q 1150.5 808 1142.5 808 L 941.5 808" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="xray" data-edge-to="internet" data-edge-label="出站转发" data-edge-key="13" data-edge-id="xray-target" data-composition-points="1150.5,540;1150.5,808;941.5,808" data-composition-crossover="halo" data-composition-independent="true" d="M 1150.5 540 L 1150.5 800 Q 1150.5 808 1142.5 808 L 941.5 808" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 971 219 L 1385.5 219 Q 1393.5 219 1393.5 227 L 1393.5 490" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="control" data-edge-to="certservices" data-edge-label="启用且已配置时" data-edge-key="14" data-edge-id="control-cert" data-composition-points="971,219;1393.5,219;1393.5,490" data-composition-crossover="halo" data-composition-independent="true" d="M 971 219 L 1385.5 219 Q 1393.5 219 1393.5 227 L 1393.5 490" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 594.5 752 L 594.5 850" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="xray" data-edge-to="internet" data-edge-label="独立转发" data-edge-key="11" data-edge-id="xray-internet" data-composition-points="594.5,752;594.5,850" data-composition-crossover="halo" data-composition-independent="true" d="M 594.5 752 L 594.5 850" class="a-emphasis" data-animate="edge" style="--step:11" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-web" data-node-id="web" data-node-label="Web 门户与管理台" tabindex="0" role="button" aria-label="聚焦Web 门户与管理台，Vue 3 · 账户 / 管理界面, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Vue 3 · 账户 / 管理界面" data-node-context="架构组件">
-          <title>Web 门户与管理台 · Vue 3 · 账户 / 管理界面 · 架构组件</title>
-          <rect x="799.5" y="48" width="164" height="60" rx="8" class="c-mask"/>
-          <rect x="799.5" y="48" width="164" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(805.5 54) scale(0.6875)">
+        <g id="node-web" data-node-id="web" data-node-label="Web 门户 / 后台" tabindex="0" role="button" aria-label="聚焦Web 门户 / 后台，账户、购买、客服、管理, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="账户、购买、客服、管理" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;api-reference.html&quot;,&quot;label&quot;:&quot;全部 API 文档&quot;},{&quot;href&quot;:&quot;control-functions.html&quot;,&quot;label&quot;:&quot;Control 功能链路&quot;}]">
+          <title>Web 门户 / 后台 · 账户、购买、客服、管理 · 架构组件</title>
+          <rect x="520" y="60" width="156" height="72" rx="8" class="c-mask"/>
+          <rect x="520" y="60" width="156" height="72" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(526 66) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="881.5" y="76" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Web 门户与管理台</text>
-        <text data-detail="context" x="881.5" y="92" class="t-muted" font-size="10.5" text-anchor="middle">Vue 3 · 账户 / 管理界面</text>
+          <text data-node-label="" data-detail-anchor="" x="598" y="94" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Web 门户 / 后台</text>
+        <text data-detail="context" x="598" y="110" class="t-muted" font-size="10.5" text-anchor="middle">账户、购买、客服、管理</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(665 121)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
         </g>
 
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="control-functions.html?from=index.html" aria-label="Control 控制面">
-                <g id="node-control" data-node-id="control" data-node-label="Control 控制面" tabindex="0" role="button" aria-label="聚焦Control 控制面，业务权威 · 点击查看功能详图, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="业务权威 · 点击查看功能详图" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;control-functions.html?from=index.html&quot;,&quot;label&quot;:&quot;Control 控制面&quot;},{&quot;href&quot;:&quot;ip-limits.html?from=index.html&quot;,&quot;label&quot;:&quot;套餐 IP 限制&quot;}]">
-          <title>Control 控制面 · 业务权威 · 点击查看功能详图 · 架构组件</title>
-          <rect x="792" y="176" width="179" height="72" rx="8" class="c-mask"/>
-          <rect x="792" y="176" width="179" height="72" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(798 182) scale(0.6875)">
+        <g id="node-control" data-node-id="control" data-node-label="Control" tabindex="0" role="button" aria-label="聚焦Control，鉴权、商业规则、期望状态, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="鉴权、商业规则、期望状态" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;api-reference.html&quot;,&quot;label&quot;:&quot;全部 API 与字段&quot;},{&quot;href&quot;:&quot;control-config-sequence.html&quot;,&quot;label&quot;:&quot;配置应用时序&quot;},{&quot;href&quot;:&quot;commerce-architecture.html&quot;,&quot;label&quot;:&quot;订单支付与交付&quot;},{&quot;href&quot;:&quot;ip-limits.html&quot;,&quot;label&quot;:&quot;IP 限制链路&quot;}]">
+          <title>Control · 鉴权、商业规则、期望状态 · 架构组件</title>
+          <rect x="520" y="220" width="160" height="72" rx="8" class="c-mask"/>
+          <rect x="520" y="220" width="160" height="72" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(526 226) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="881.5" y="210" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Control 控制面</text>
-        <text data-detail="context" x="881.5" y="226" class="t-muted" font-size="10.5" text-anchor="middle">业务权威 · 点击查看功能详图</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(960 237)" aria-hidden="true">
+          <text data-node-label="" data-detail-anchor="" x="600" y="254" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Control</text>
+        <text data-detail="context" x="600" y="270" class="t-muted" font-size="10.5" text-anchor="middle">鉴权、商业规则、期望状态</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(669 281)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+
+        <g id="node-mongo" data-node-id="mongo" data-node-label="MongoDB" tabindex="0" role="button" aria-label="聚焦MongoDB，配置、账本、交付检查点, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="配置、账本、交付检查点" data-node-context="架构组件">
+          <title>MongoDB · 配置、账本、交付检查点 · 架构组件</title>
+          <rect x="180" y="60" width="147" height="60" rx="8" class="c-mask"/>
+          <rect x="180" y="60" width="147" height="60" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(186 66) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="253.5" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MongoDB</text>
+        <text data-detail="context" x="253.5" y="104" class="t-muted" font-size="10.5" text-anchor="middle">配置、账本、交付检查点</text>
+        </g>
+
+        <g id="node-redis" data-node-id="redis" data-node-label="Redis" tabindex="0" role="button" aria-label="聚焦Redis，会话、在线 IP 快照, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="会话、在线 IP 快照" data-node-context="架构组件">
+          <title>Redis · 会话、在线 IP 快照 · 架构组件</title>
+          <rect x="180" y="220" width="122" height="60" rx="8" class="c-mask"/>
+          <rect x="180" y="220" width="122" height="60" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(186 226) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="241" y="248" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis</text>
+        <text data-detail="context" x="241" y="264" class="t-muted" font-size="10.5" text-anchor="middle">会话、在线 IP 快照</text>
+        </g>
+
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="commerce-architecture.html" aria-label="Stripe">
+                <g id="node-stripe" data-node-id="stripe" data-node-label="Stripe" tabindex="0" role="button" aria-label="聚焦Stripe，报价、Checkout、验签, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="报价、Checkout、验签" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;commerce-architecture.html&quot;,&quot;label&quot;:&quot;Stripe&quot;}]">
+          <title>Stripe · 报价、Checkout、验签 · 架构组件</title>
+          <rect x="180" y="510" width="134" height="72" rx="8" class="c-mask"/>
+          <rect x="180" y="510" width="134" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(186 516) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="247" y="544" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Stripe</text>
+        <text data-detail="context" x="247" y="560" class="t-muted" font-size="10.5" text-anchor="middle">报价、Checkout、验签</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(303 571)" aria-hidden="true">
           <circle r="6" class="archify-drilldown-mark-disc"/>
           <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
         </g>
         </a>
-        <a class="archify-drilldown-link" data-archify-drilldown="1" data-ip-limit-link="1"
-           href="ip-limits.html?from=index.html" tabindex="0" aria-label="套餐 IP 限制流程">
-          <title>套餐 IP 限制：采集、60 秒宽限与阻断确认；流程说明，不代表线上功能已启用</title>
-          <text x="881.5" y="242" class="t-muted" font-size="10.5" text-anchor="middle"
-                text-decoration="underline">套餐 IP 限制 →</text>
-        </a>
 
-        <g id="node-mongo" data-node-id="mongo" data-node-label="MongoDB" tabindex="0" role="button" aria-label="聚焦MongoDB，节点 / 权益 / 证书 / SSH 密钥, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="节点 / 权益 / 证书 / SSH 密钥" data-node-context="架构组件">
-          <title>MongoDB · 节点 / 权益 / 证书 / SSH 密钥 · 架构组件</title>
-          <rect x="48" y="490" width="191" height="60" rx="8" class="c-mask"/>
-          <rect x="48" y="490" width="191" height="60" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(54 496) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="commerce-architecture.html" aria-label="腾讯云 Lighthouse">
+                <g id="node-cloud" data-node-id="cloud" data-node-label="腾讯云 Lighthouse" tabindex="0" role="button" aria-label="聚焦腾讯云 Lighthouse，目录查询；独享已付款才采购, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="目录查询；独享已付款才采购" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;commerce-architecture.html&quot;,&quot;label&quot;:&quot;腾讯云 Lighthouse&quot;}]">
+          <title>腾讯云 Lighthouse · 目录查询；独享已付款才采购 · 架构组件</title>
+          <rect x="860" y="220" width="172" height="72" rx="8" class="c-mask"/>
+          <rect x="860" y="220" width="172" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(866 226) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="143.5" y="518" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MongoDB</text>
-        <text data-detail="context" x="143.5" y="534" class="t-muted" font-size="10.5" text-anchor="middle">节点 / 权益 / 证书 / SSH 密钥</text>
-        </g>
-
-        <g id="node-redis" data-node-id="redis" data-node-label="Redis" tabindex="0" role="button" aria-label="聚焦Redis，管理员 / 用户独立会话, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="管理员 / 用户独立会话" data-node-context="架构组件">
-          <title>Redis · 管理员 / 用户独立会话 · 架构组件</title>
-          <rect x="303" y="490" width="141" height="60" rx="8" class="c-mask"/>
-          <rect x="303" y="490" width="141" height="60" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(309 496) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="373.5" y="518" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Redis</text>
-        <text data-detail="context" x="373.5" y="534" class="t-muted" font-size="10.5" text-anchor="middle">管理员 / 用户独立会话</text>
-        </g>
-
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="agent-architecture.html?from=index.html" aria-label="Node Agent">
-                <g id="node-agent" data-node-id="agent" data-node-label="Node Agent" tabindex="0" role="button" aria-label="聚焦Node Agent，配置执行 · 点击查看 Agent 详图, 受管节点 VPS · 独立 Agent 与 Xray 容器" aria-pressed="false" data-node-kind="backend" data-node-sublabel="配置执行 · 点击查看 Agent 详图" data-node-context="受管节点 VPS · 独立 Agent 与 Xray 容器" data-node-drilldowns="[{&quot;href&quot;:&quot;agent-architecture.html?from=index.html&quot;,&quot;label&quot;:&quot;Node Agent&quot;}]">
-          <title>Node Agent · 配置执行 · 点击查看 Agent 详图 · 受管节点 VPS · 独立 Agent 与 Xray 容器</title>
-          <rect x="538" y="474" width="197" height="72" rx="8" class="c-mask"/>
-          <rect x="538" y="474" width="197" height="72" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(544 480) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="636.5" y="508" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Node Agent</text>
-        <text data-detail="context" x="636.5" y="524" class="t-muted" font-size="10.5" text-anchor="middle">配置执行 · 点击查看 Agent 详图</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(724 535)" aria-hidden="true">
+          <text data-node-label="" data-detail-anchor="" x="946" y="254" class="t-primary" font-size="12.1" font-weight="600" text-anchor="middle">腾讯云 Lighthouse</text>
+        <text data-detail="context" x="946" y="270" class="t-muted" font-size="10.5" text-anchor="middle">目录查询；独享已付款才采购</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(1021 281)" aria-hidden="true">
           <circle r="6" class="archify-drilldown-mark-disc"/>
           <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
         </g>
         </a>
 
-        <g id="node-host" data-node-id="host" data-node-label="VPS 宿主与 Docker" tabindex="0" role="button" aria-label="聚焦VPS 宿主与 Docker，SSH 维护 · 容器生命周期, 受管节点 VPS · 独立 Agent 与 Xray 容器" aria-pressed="false" data-node-kind="backend" data-node-sublabel="SSH 维护 · 容器生命周期" data-node-context="受管节点 VPS · 独立 Agent 与 Xray 容器">
-          <title>VPS 宿主与 Docker · SSH 维护 · 容器生命周期 · 受管节点 VPS · 独立 Agent 与 Xray 容器</title>
-          <rect x="808" y="346" width="171" height="60" rx="8" class="c-mask"/>
-          <rect x="808" y="346" width="171" height="60" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(814 352) scale(0.6875)">
+        <g id="node-ssh" data-node-id="ssh" data-node-label="SSH 部署 / 维护" tabindex="0" role="button" aria-label="聚焦SSH 部署 / 维护，显式部署、升级、性能维护, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="显式部署、升级、性能维护" data-node-context="架构组件">
+          <title>SSH 部署 / 维护 · 显式部署、升级、性能维护 · 架构组件</title>
+          <rect x="860" y="510" width="160" height="60" rx="8" class="c-mask"/>
+          <rect x="860" y="510" width="160" height="60" rx="8" class="c-security" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(866 516) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="940" y="538" class="t-primary" font-size="12.4" font-weight="600" text-anchor="middle">SSH 部署 / 维护</text>
+        <text data-detail="context" x="940" y="554" class="t-muted" font-size="10.5" text-anchor="middle">显式部署、升级、性能维护</text>
+        </g>
+
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="agent-architecture.html" aria-label="Node Agent">
+                <g id="node-agent" data-node-id="agent" data-node-label="Node Agent" tabindex="0" role="button" aria-label="聚焦Node Agent，主动连接、应用与独立采集, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="主动连接、应用与独立采集" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;agent-architecture.html&quot;,&quot;label&quot;:&quot;Node Agent&quot;}]">
+          <title>Node Agent · 主动连接、应用与独立采集 · 架构组件</title>
+          <rect x="520" y="510" width="160" height="72" rx="8" class="c-mask"/>
+          <rect x="520" y="510" width="160" height="72" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(526 516) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="893.5" y="374" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">VPS 宿主与 Docker</text>
-        <text data-detail="context" x="893.5" y="390" class="t-muted" font-size="10.5" text-anchor="middle">SSH 维护 · 容器生命周期</text>
+          <text data-node-label="" data-detail-anchor="" x="600" y="544" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Node Agent</text>
+        <text data-detail="context" x="600" y="560" class="t-muted" font-size="10.5" text-anchor="middle">主动连接、应用与独立采集</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(669 571)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
-
-        <g id="node-state" data-node-id="state" data-node-label="节点持久卷" tabindex="0" role="button" aria-label="聚焦节点持久卷，协调状态 / 待确认报告 / 配置, 受管节点 VPS · 独立 Agent 与 Xray 容器" aria-pressed="false" data-node-kind="database" data-node-sublabel="协调状态 / 待确认报告 / 配置" data-node-context="受管节点 VPS · 独立 Agent 与 Xray 容器">
-          <title>节点持久卷 · 协调状态 / 待确认报告 / 配置 · 受管节点 VPS · 独立 Agent 与 Xray 容器</title>
-          <rect x="801" y="614" width="185" height="60" rx="8" class="c-mask"/>
-          <rect x="801" y="614" width="185" height="60" rx="8" class="c-database" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(807 620) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="893.5" y="642" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">节点持久卷</text>
-        <text data-detail="context" x="893.5" y="658" class="t-muted" font-size="10.5" text-anchor="middle">协调状态 / 待确认报告 / 配置</text>
         </g>
+        </a>
 
-        <g id="node-xray" data-node-id="xray" data-node-label="官方 Xray-core" tabindex="0" role="button" aria-label="聚焦官方 Xray-core，独立容器 · 认证 / 转发, 受管节点 VPS · 独立 Agent 与 Xray 容器" aria-pressed="false" data-node-kind="backend" data-node-sublabel="独立容器 · 认证 / 转发" data-node-context="受管节点 VPS · 独立 Agent 与 Xray 容器">
-          <title>官方 Xray-core · 独立容器 · 认证 / 转发 · 受管节点 VPS · 独立 Agent 与 Xray 容器</title>
-          <rect x="1076" y="480" width="149" height="60" rx="8" class="c-mask"/>
-          <rect x="1076" y="480" width="149" height="60" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1082 486) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="agent-architecture.html" aria-label="官方 Xray-core">
+                <g id="node-xray" data-node-id="xray" data-node-label="官方 Xray-core" tabindex="0" role="button" aria-label="聚焦官方 Xray-core，独立容器；代理流量执行, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="独立容器；代理流量执行" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;agent-architecture.html&quot;,&quot;label&quot;:&quot;官方 Xray-core&quot;}]">
+          <title>官方 Xray-core · 独立容器；代理流量执行 · 架构组件</title>
+          <rect x="520" y="680" width="149" height="72" rx="8" class="c-mask"/>
+          <rect x="520" y="680" width="149" height="72" rx="8" class="c-backend" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(526 686) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1150.5" y="508" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">官方 Xray-core</text>
-        <text data-detail="context" x="1150.5" y="524" class="t-muted" font-size="10.5" text-anchor="middle">独立容器 · 认证 / 转发</text>
+          <text data-node-label="" data-detail-anchor="" x="594.5" y="714" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">官方 Xray-core</text>
+        <text data-detail="context" x="594.5" y="730" class="t-muted" font-size="10.5" text-anchor="middle">独立容器；代理流量执行</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(658 741)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
+        </g>
+        </a>
 
-        <g id="node-client" data-node-id="client" data-node-label="代理客户端" tabindex="0" role="button" aria-label="聚焦代理客户端，订阅下载与代理连接分离, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="订阅下载与代理连接分离" data-node-context="架构组件">
-          <title>代理客户端 · 订阅下载与代理连接分离 · 架构组件</title>
-          <rect x="1027.5" y="48" width="147" height="60" rx="8" class="c-mask"/>
-          <rect x="1027.5" y="48" width="147" height="60" rx="8" class="c-external" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1033.5 54) scale(0.6875)">
+        <g id="node-client" data-node-id="client" data-node-label="代理客户端" tabindex="0" role="button" aria-label="聚焦代理客户端，VLESS / VMess / Trojan, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="VLESS / VMess / Trojan" data-node-context="架构组件">
+          <title>代理客户端 · VLESS / VMess / Trojan · 架构组件</title>
+          <rect x="860" y="680" width="147" height="60" rx="8" class="c-mask"/>
+          <rect x="860" y="680" width="147" height="60" rx="8" class="c-external" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(866 686) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1101" y="76" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">代理客户端</text>
-        <text data-detail="context" x="1101" y="92" class="t-muted" font-size="10.5" text-anchor="middle">订阅下载与代理连接分离</text>
+          <text data-node-label="" data-detail-anchor="" x="933.5" y="708" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">代理客户端</text>
+        <text data-detail="context" x="933.5" y="724" class="t-muted" font-size="10.5" text-anchor="middle">VLESS / VMess / Trojan</text>
         </g>
 
-        <g id="node-internet" data-node-id="internet" data-node-label="目标网络" tabindex="0" role="button" aria-label="聚焦目标网络，由 Xray 出站访问, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="由 Xray 出站访问" data-node-context="架构组件">
-          <title>目标网络 · 由 Xray 出站访问 · 架构组件</title>
-          <rect x="821.5" y="792" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="821.5" y="792" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(827.5 798) scale(0.6875)">
+        <g id="node-internet" data-node-id="internet" data-node-label="目标网络" tabindex="0" role="button" aria-label="聚焦目标网络，数据面独立于中央数据库, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="数据面独立于中央数据库" data-node-context="架构组件">
+          <title>目标网络 · 数据面独立于中央数据库 · 架构组件</title>
+          <rect x="520" y="850" width="147" height="60" rx="8" class="c-mask"/>
+          <rect x="520" y="850" width="147" height="60" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(526 856) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="881.5" y="820" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">目标网络</text>
-        <text data-detail="context" x="881.5" y="836" class="t-muted" font-size="10.5" text-anchor="middle">由 Xray 出站访问</text>
-        </g>
-
-        <g id="node-certservices" data-node-id="certservices" data-node-label="DNS 与证书服务" tabindex="0" role="button" aria-label="聚焦DNS 与证书服务，Cloudflare / Let’s Encrypt, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="Cloudflare / Let’s Encrypt" data-node-context="架构组件">
-          <title>DNS 与证书服务 · Cloudflare / Let’s Encrypt · 架构组件</title>
-          <rect x="1319" y="490" width="149" height="60" rx="8" class="c-mask"/>
-          <rect x="1319" y="490" width="149" height="60" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1325 496) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="1393.5" y="518" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">DNS 与证书服务</text>
-        <text data-detail="context" x="1393.5" y="534" class="t-muted" font-size="9" text-anchor="middle">Cloudflare / Let’s Encrypt</text>
+          <text data-node-label="" data-detail-anchor="" x="593.5" y="878" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">目标网络</text>
+        <text data-detail="context" x="593.5" y="894" class="t-muted" font-size="10.5" text-anchor="middle">数据面独立于中央数据库</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="web" data-edge-to="control" data-edge-label="HTTP API" data-edge-key="0" data-edge-id="web-api">
-          <rect x="827.0999999999999" y="135" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="851.3" y="145" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">HTTP API</text>
+        <g data-detail="context" data-edge-from="web" data-edge-to="control" data-edge-label="HTTP / 客服实时" data-edge-key="0" data-edge-id="web-control">
+          <rect x="510" y="169" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="551" y="179" class="t-edge-default" font-size="9" font-weight="500" text-anchor="middle">HTTP / 客服实时</text>
         </g>
-        <g data-detail="context" data-edge-from="control" data-edge-to="mongo" data-edge-label="业务读写" data-edge-key="1" data-edge-id="control-mongo">
-          <rect x="198.8" y="327.5" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="223" y="337.5" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">业务读写</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="mongo" data-edge-label="读写" data-edge-key="1" data-edge-id="control-mongo">
+          <rect x="481" y="146" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="496" y="156" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">读写</text>
         </g>
-        <g data-detail="context" data-edge-from="control" data-edge-to="redis" data-edge-label="会话读写" data-edge-key="2" data-edge-id="control-redis">
-          <rect x="453.925" y="237" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="478.125" y="247" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">会话读写</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="redis" data-edge-label="会话 / 观测" data-edge-key="2" data-edge-id="control-redis">
+          <rect x="379.6" y="236" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="411" y="246" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">会话 / 观测</text>
         </g>
-        <g data-detail="context" data-edge-from="control" data-edge-to="agent" data-edge-label="Socket 指令" data-edge-key="3" data-edge-id="control-agent">
-          <rect x="703.1" y="239" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="734.5" y="249" class="t-edge-emphasis" font-size="9.1" font-weight="500" text-anchor="middle">Socket 指令</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="stripe" data-edge-label="支付核验" data-edge-key="3" data-edge-id="control-stripe">
+          <rect x="392.8" y="388" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="417" y="398" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">支付核验</text>
         </g>
-        <g data-detail="context" data-edge-from="agent" data-edge-to="control" data-edge-label="Socket 上报 / ACK" data-edge-key="4" data-edge-id="agent-control">
-          <rect x="650.55" y="373.5" width="91.6" height="14" rx="3" class="c-mask"/>
-          <text x="696.3499999999999" y="383.5" class="t-edge-default" font-size="8.7" font-weight="500" text-anchor="middle">Socket 上报 / ACK</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="cloud" data-edge-label="查询 / 条件采购" data-edge-key="4" data-edge-id="control-cloud">
+          <rect x="729" y="229" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="770" y="239" class="t-edge-default" font-size="9.2" font-weight="500" text-anchor="middle">查询 / 条件采购</text>
         </g>
-        <g data-detail="context" data-edge-from="control" data-edge-to="host" data-edge-label="SSH 部署 / 维护" data-edge-key="5" data-edge-id="control-host">
-          <rect x="902.55" y="290" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="943.55" y="300" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">SSH 部署 / 维护</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="ssh" data-edge-label="显式任务" data-edge-key="5" data-edge-id="control-ssh">
+          <rect x="811.8" y="378" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="836" y="388" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">显式任务</text>
         </g>
-        <g data-detail="context" data-edge-from="agent" data-edge-to="host" data-edge-label="Docker socket" data-edge-key="6" data-edge-id="agent-host">
-          <rect x="787.8" y="428" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="824" y="438" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Docker socket</text>
+        <g data-detail="context" data-edge-from="ssh" data-edge-to="agent" data-edge-label="Compose 部署" data-edge-key="6" data-edge-id="ssh-agent">
+          <rect x="736.2" y="527" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="770" y="537" class="t-edge-default" font-size="9" font-weight="500" text-anchor="middle">Compose 部署</text>
         </g>
-        <g data-detail="context" data-edge-from="host" data-edge-to="xray" data-edge-label="重启 / 重建" data-edge-key="7" data-edge-id="host-xray">
-          <rect x="988.1" y="476" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="1019.5" y="486" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">重启 / 重建</text>
+        <g data-detail="context" data-edge-from="control" data-edge-to="agent" data-edge-label="配置 / 查询 + ACK" data-edge-key="7" data-edge-id="control-agent">
+          <rect x="613" y="394" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="658.8" y="404" class="t-edge-default" font-size="8.9" font-weight="500" text-anchor="middle">配置 / 查询 + ACK</text>
         </g>
-        <g data-detail="context" data-edge-from="agent" data-edge-to="xray" data-edge-label="私网 gRPC" data-edge-key="8" data-edge-id="agent-xray">
-          <rect x="878.9" y="494" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="905.5" y="504" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">私网 gRPC</text>
+        <g data-detail="context" data-edge-from="agent" data-edge-to="control" data-edge-label="状态 / 用量 / IP" data-edge-key="8" data-edge-id="agent-control">
+          <rect x="500.20000000000005" y="394" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="543.6" y="404" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">状态 / 用量 / IP</text>
         </g>
-        <g data-detail="context" data-edge-from="agent" data-edge-to="state" data-edge-label="原子写入" data-edge-key="9" data-edge-id="agent-state">
-          <rect x="792.8" y="552" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="817" y="562" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">原子写入</text>
+        <g data-detail="context" data-edge-from="agent" data-edge-to="xray" data-edge-label="gRPC / 本机 Docker" data-edge-key="9" data-edge-id="agent-xray">
+          <rect x="497.59999999999997" y="624" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="545.8" y="634" class="t-edge-default" font-size="8.7" font-weight="500" text-anchor="middle">gRPC / 本机 Docker</text>
         </g>
-        <g data-detail="context" data-edge-from="state" data-edge-to="xray" data-edge-label="只读配置卷" data-edge-key="10" data-edge-id="state-xray">
-          <rect x="1063" y="565" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="1092" y="575" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">只读配置卷</text>
+        <g data-detail="context" data-edge-from="client" data-edge-to="xray" data-edge-label="代理连接" data-edge-key="10" data-edge-id="client-xray">
+          <rect x="740.3" y="690" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="764.5" y="700" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">代理连接</text>
         </g>
-        <g data-detail="context" data-edge-from="client" data-edge-to="control" data-edge-label="HTTPS 订阅" data-edge-key="11" data-edge-id="client-subscription">
-          <rect x="978.25" y="172" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="1007.25" y="182" class="t-edge-default" font-size="9.3" font-weight="500" text-anchor="middle">HTTPS 订阅</text>
-        </g>
-        <g data-detail="context" data-edge-from="client" data-edge-to="xray" data-edge-label="代理流量" data-edge-key="12" data-edge-id="client-proxy">
-          <rect x="1046.6" y="287" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="1070.8" y="297" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">代理流量</text>
-        </g>
-        <g data-detail="context" data-edge-from="xray" data-edge-to="internet" data-edge-label="出站转发" data-edge-key="13" data-edge-id="xray-target">
-          <rect x="1021.8" y="788" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="1046" y="798" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">出站转发</text>
-        </g>
-        <g data-detail="context" data-edge-from="control" data-edge-to="certservices" data-edge-label="启用且已配置时" data-edge-key="14" data-edge-id="control-cert">
-          <rect x="1354.9" y="334.5" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="1393.5" y="344.5" class="t-edge-dashed" font-size="9.5" font-weight="500" text-anchor="middle">启用且已配置时</text>
+        <g data-detail="context" data-edge-from="xray" data-edge-to="internet" data-edge-label="独立转发" data-edge-key="11" data-edge-id="xray-internet">
+          <rect x="540.0999999999999" y="794" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="564.3" y="804" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">独立转发</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="受管节点 VPS · 独立 Agent 与 Xray 容器">
-          <rect data-graph-role="structural-frame-label-mask" x="652.55" y="325" width="231.82195828387094" height="17" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="656.55" y="338.72903325806453" class="t-cloud" font-size="9.729033258064515" font-weight="600">受管节点 VPS · 独立 Agent 与 Xray 容器</text>
-        </g>
+
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="884" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="904" data-legend-width="68">
-            <rect x="40" y="895" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="904" class="t-muted" font-size="10" font-weight="500">前端</text>
+          <text x="40" y="942" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="962" data-legend-width="68">
+            <rect x="40" y="953" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="962" class="t-muted" font-size="10" font-weight="500">前端</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="904" data-legend-width="68">
-            <rect x="130" y="895" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="152" y="904" class="t-muted" font-size="10" font-weight="500">后端</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="962" data-legend-width="68">
+            <rect x="130" y="953" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="152" y="962" class="t-muted" font-size="10" font-weight="500">后端</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="904" data-legend-width="81">
-            <rect x="220" y="895" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="242" y="904" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="962" data-legend-width="81">
+            <rect x="220" y="953" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="242" y="962" class="t-muted" font-size="10" font-weight="500">数据库</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="323" data-legend-baseline="904" data-legend-width="93">
-            <rect x="323" y="895" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="345" y="904" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="323" data-legend-baseline="962" data-legend-width="81">
+            <rect x="323" y="953" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="345" y="962" class="t-muted" font-size="10" font-weight="500">云服务</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="426" data-legend-baseline="962" data-legend-width="68">
+            <rect x="426" y="953" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="448" y="962" class="t-muted" font-size="10" font-weight="500">安全</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="516" data-legend-baseline="962" data-legend-width="93">
+            <rect x="516" y="953" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="538" y="962" class="t-muted" font-size="10" font-weight="500">外部系统</text>
           </g>
         </g>
       </svg>
@@ -6727,83 +6721,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>总体与详图：从这里进入</h3>
+          <h3>最新代码范围</h3>
         </div>
         <ul>
-          <li>首页保留系统逻辑架构；点击 Control 或 Node Agent 节点进入相应详图，子页可返回首页。</li>
-          <li>Web、Control、Agent 和官方 Xray 是不同职责。Agent 与 Xray 在同一节点的独立容器中运行，Control 不转发代理流量。</li>
-          <li>图上的 Socket 箭头表示业务消息方向：网络连接由 Agent 主动建立；生产使用 WSS，仅 WebSocket，没有 HTTP 状态上报降级。</li>
-          <li>这是应用逻辑与节点运行边界，不代表某个 VPS 已按图部署；反向代理拓扑按运行方式配置。</li>
-          <li>Agent 详图依据 2026-11-24 提交 0b6cd0d，含新增用量批次与 SQLite；总体图其余说明保留 11 月 23 日快照，不代表当前计量功能缺失。</li>
+          <li>基线 18bca30e6716；124 个显式 HTTP API，6 个 Agent 事件</li>
+          <li>订单、优惠券、钱包、推广活动、客服及支付争议见 Control 功能链路</li>
+          <li>Control 的外部集成还包含 Resend、Telegram、OSS；详细入口见 API 文档</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>控制面：账户、资源与交付</h3>
+          <h3>控制面与数据面</h3>
         </div>
         <ul>
-          <li>Web 提供门户、账户以及管理侧总览、节点、用户、套餐和活动；节点池归入节点页面，协议与证书归入节点详情。</li>
-          <li>Control 拥有用户、节点池、套餐、Membership 和活动领取状态。手动开通或活动领取生成权益，再协调节点代理授权。</li>
-          <li>节点管理覆盖 SSH 指纹与凭证、SSH 密钥库、环境检查、显式 Docker 安装、首次部署、Agent 升级和性能维护。</li>
-          <li>当前未提交调整包含证书配置从管理写接口迁往 Control 环境变量；ACME 账户、证书密钥与工作状态仍加密持久化。</li>
-          <li>packages/contracts 提供共享运行时验证、Socket 事件与类型；packages/logging 提供统一日志与请求关联，它们不是独立服务。</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>配置：权威、执行与确认分开</h3>
-        </div>
-        <ul>
-          <li>Control 保存完整期望配置及 revision → 就绪且已上报的唯一 Agent Socket → Agent 校验并落盘 → 执行差异 → 健康检查 → 最终 ACK。</li>
-          <li>Agent 根据差异更新代理用户或入站；协议端口变化需通过本机 Docker socket 协调所属 Xray 容器；不能把所有变更都描述成无重启。</li>
-          <li>desiredRevision、attemptedRevision、appliedRevision 和健康分别报告；保存成功或 202 只代表已保存或接收。</li>
-          <li>超时表示结果未知。配置调度在每轮结束后等待 2 秒，利用幂等请求与状态协调重试；Agent 持久保存一个待确认的观测报告。</li>
-          <li>本地状态与共享配置卷支持失败恢复；待确认观测不是完整用量账本或可靠计费事件队列。</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot emerald"></div>
-          <h3>订阅与代理：两条完全不同的路径</h3>
-        </div>
-        <ul>
-          <li>客户端向 Control 的 /sub/:token 下载配置；Control 校验独立订阅令牌、用户及套餐有效性，再返回已经确认授权的节点端点。</li>
-          <li>订阅适配 Clash Verge Rev / Mihomo、Happ、Shadowrocket 和 Surge，按协议与客户端能力过滤；不要求 Agent 此刻在线，但必须有当前目标配置的生效证据。</li>
-          <li>客户端取得配置后直接连接 Xray 入站；真实代理流量由 Xray 出站，不通过 Web、Control、MongoDB 或 Redis。</li>
-          <li>订阅令牌与套餐连接码可分别重置。代理身份、网站会话、Agent 节点令牌和 SSH 身份相互独立。</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot violet"></div>
-          <h3>部署与证书：现有实现及条件</h3>
-        </div>
-        <ul>
-          <li>Control 通过 SSH 进行预检、首次 Compose 部署、Agent 升级和显式宿主维护；这不是日常配置协议的替代通道。</li>
-          <li>节点 Compose 由 provisioning/compose.ts 生成；Agent 挂载 Docker socket，Xray 只读挂载配置卷，私网管理 gRPC 不映射公网。</li>
-          <li>Docker socket 赋予 Agent 广泛宿主权限，图中的固定操作不代表权限已经被容器隔离收敛。</li>
-          <li>ACME 开关启用且环境配置完整时，Control 使用 Cloudflare DNS API 与内置 acme.sh 请求 Let’s Encrypt 证书；证书再进入完整期望配置。</li>
-          <li>生产模板使用 Nginx Proxy Manager 处理中央服务入口与 TLS，MongoDB / Redis 位于数据网络；开发运行不强制使用该反向代理。</li>
+          <li>Agent 主动建连，Control 在已鉴权、确认且已上报的连接上推送</li>
+          <li>SSH 用于显式安装和维护；日常配置与观测由统一 Socket 承载</li>
+          <li>Agent 与 Xray 分别运行；代理流量不经 Control、MongoDB 或 Redis</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>证据与边界：当前工作区，不是已发布版本</h3>
+          <h3>完成边界</h3>
         </div>
         <ul>
-          <li>生成于 2026-11-23，应用 HEAD 3593b21；包含 app.ts、Control 证书配置/处理器、main.ts、节点 SSH 选择、Web 节点安全界面及生产模板等未提交改动。</li>
-          <li>源码引文经过独立本地证据快照验证；快照 revision 不是 GitHub 发布提交，源码快照及配置秘密不随站点发布。</li>
-          <li>Control 详图保留其原提交 8cd7eff 的功能快照；较晚的 SSH 密钥库和证书环境变量变更以本总体图为准。</li>
-          <li>未实现订单支付、持久计费用量账本和强一致配额；Membership.usedTrafficBytes 返回 null，不应把未知指标填成零。</li>
-          <li>Control 断连时 Xray 可继续使用已生效配置；远程撤销不能保证即时。实际 DNS 签发、节点部署及线上代理链路本次不做验收。</li>
+          <li>HTTP 保存、最终 ACK、appliedRevision、Xray 健康与客户端连通分别判断</li>
+          <li>ACK 超时是结果未知；删除节点不卸载远端服务</li>
+          <li>静态源码图谱，不代表生产部署或真实节点验收</li>
         </ul>
       </div>
     </div>

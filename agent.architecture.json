@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Node Agent · 配置、观测与恢复",
+    "locale": "zh-CN",
+    "output": "agent-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/danielsss/aurelix.git",
+      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+    },
+    "parentHref": "index.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "control",
+      "type": "external",
+      "label": "Control Socket",
+      "sublabel": "唯一节点身份、连接确认",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/agents/socket.server.ts",
+          "line": 60,
+          "end_line": 87
+        },
+        {
+          "path": "packages/contracts/src/socket.events.ts",
+          "line": 21,
+          "end_line": 30
+        }
+      ],
+      "href": "api-reference.html",
+      "pos": [
+        660,
+        40
+      ]
+    },
+    {
+      "id": "socket",
+      "type": "backend",
+      "label": "AgentSocketClient",
+      "sublabel": "指令、最终 ACK、报告上传",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/control/socket.client.ts",
+          "line": 52,
+          "end_line": 81
+        }
+      ],
+      "pos": [
+        660,
+        200
+      ]
+    },
+    {
+      "id": "manager",
+      "type": "backend",
+      "label": "Configuration",
+      "sublabel": "校验、串行 revision、回滚",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/reconcile/configuration.ts",
+          "line": 164,
+          "end_line": 228
+        }
+      ],
+      "pos": [
+        100,
+        200
+      ]
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "本地配置与状态",
+      "sublabel": "完整配置、pending、最近结果",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/reconcile/state.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/node-agent/src/reconcile/configuration.ts",
+          "line": 38,
+          "end_line": 50
+        }
+      ],
+      "pos": [
+        100,
+        40
+      ]
+    },
+    {
+      "id": "xray",
+      "type": "backend",
+      "label": "官方 Xray-core",
+      "sublabel": "gRPC、CLI；独立容器",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 27,
+          "end_line": 53
+        },
+        {
+          "path": "apps/node-agent/src/xray/routing.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "pos": [
+        660,
+        700
+      ]
+    },
+    {
+      "id": "docker",
+      "type": "backend",
+      "label": "本机 Docker socket",
+      "sublabel": "重启；新增发布端口可重建容器",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/runtime/docker.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/node-agent/src/runtime/protocol-ports.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "pos": [
+        100,
+        700
+      ]
+    },
+    {
+      "id": "usage",
+      "type": "backend",
+      "label": "用量独立采集",
+      "sublabel": "15 秒采集；60 秒封包",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/usage/collection.ts",
+          "line": 48,
+          "end_line": 67
+        },
+        {
+          "path": "apps/node-agent/src/usage/collection.ts",
+          "line": 125,
+          "end_line": 144
+        }
+      ],
+      "pos": [
+        900,
+        400
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite outbox",
+      "sublabel": "基线、缺口、批次与匹配 ACK",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/usage/database.ts",
+          "line": 17,
+          "end_line": 44
+        }
+      ],
+      "pos": [
+        900,
+        200
+      ]
+    },
+    {
+      "id": "ip",
+      "type": "backend",
+      "label": "在线 IP 独立采集",
+      "sublabel": "30 秒快照；null 与空数组分离",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/online-ips/collection.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ],
+      "pos": [
+        660,
+        400
+      ]
+    },
+    {
+      "id": "status",
+      "type": "backend",
+      "label": "状态与健康采集",
+      "sublabel": "一个未 ACK 报告，持久序号",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/control/reporting.ts",
+          "line": 1,
+          "end_line": 8
+        },
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 169,
+          "end_line": 218
+        }
+      ],
+      "pos": [
+        420,
+        400
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "control-socket",
+      "from": "control",
+      "to": "socket",
+      "label": "指令 / 统一 ACK",
+      "variant": "default"
+    },
+    {
+      "id": "socket-manager",
+      "from": "socket",
+      "to": "manager",
+      "label": "配置执行",
+      "variant": "default"
+    },
+    {
+      "id": "manager-state",
+      "from": "manager",
+      "to": "state",
+      "label": "原子持久化",
+      "variant": "default"
+    },
+    {
+      "id": "manager-xray",
+      "from": "manager",
+      "to": "xray",
+      "label": "用户 / 入站 / 路由差异",
+      "variant": "default"
+    },
+    {
+      "id": "manager-docker",
+      "from": "manager",
+      "to": "docker",
+      "label": "需要时重启",
+      "variant": "default"
+    },
+    {
+      "id": "docker-xray",
+      "from": "docker",
+      "to": "xray",
+      "label": "容器生命周期",
+      "variant": "default"
+    },
+    {
+      "id": "usage-xray",
+      "from": "usage",
+      "to": "xray",
+      "label": "统计读取",
+      "variant": "default"
+    },
+    {
+      "id": "usage-sqlite",
+      "from": "usage",
+      "to": "sqlite",
+      "label": "保存 / ACK 清理",
+      "variant": "default"
+    },
+    {
+      "id": "usage-socket",
+      "from": "usage",
+      "to": "socket",
+      "label": "用量批次",
+      "variant": "dashed"
+    },
+    {
+      "id": "ip-xray",
+      "from": "ip",
+      "to": "xray",
+      "label": "在线 IP 查询",
+      "variant": "default"
+    },
+    {
+      "id": "ip-socket",
+      "from": "ip",
+      "to": "socket",
+      "label": "最新快照",
+      "variant": "dashed"
+    },
+    {
+      "id": "status-xray",
+      "from": "status",
+      "to": "xray",
+      "label": "健康与能力查询",
+      "variant": "default"
+    },
+    {
+      "id": "status-socket",
+      "from": "status",
+      "to": "socket",
+      "label": "状态报告",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "配置选择",
+      "items": [
+        "先写 candidate 并以官方 Xray run -test 校验；保存完整恢复配置",
+        "按条件选择纯路由、纯用户、入站差异；其余走重启",
+        "新增未发布端口可重建 Xray 容器；不重启 Agent"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "独立报告",
+      "items": [
+        "status、usage、online-ips 三条采集链路独立",
+        "用量 ACK 证明 MongoDB 批次持久化，不证明投影和钱包已完成",
+        "在线 IP 不积压旧快照，失败返回 null，不当作零"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "失败恢复",
+      "items": [
+        "pending 与最近配置结果持久化；同 revision 不重复副作用",
+        "断线后 Xray 继续最后配置；Agent 本地健康 HTTP 只证明进程",
+        "Control 的套餐、付款、流量额度和 IP 名额规则不在 Agent 解释"
+      ]
+    }
+  ]
+}
