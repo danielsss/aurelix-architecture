@@ -2,27 +2,30 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "配置保存、最终 ACK 与独立状态",
+    "title": "Control 配置如何生效 · 2026-12-14",
     "locale": "zh-CN",
-    "output": "control-config-sequence.html",
+    "output": "site/control-config-sequence.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/danielsss/aurelix.git",
-      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+      "revision": "cf8c542796b145339f21585be5c0d6203395e0e2"
     },
-    "parentHref": "index.html"
+    "parentHref": "control-functions.html#revision"
   },
   "participants": [
     {
       "id": "web",
       "type": "frontend",
-      "label": "Web",
-      "sublabel": "管理员操作",
+      "label": "Dashboard",
+      "sublabel": "编辑与轮询",
       "sources": [
         {
-          "path": "apps/control/src/routes/nodes.ts",
-          "line": 17,
-          "end_line": 19
+          "path": "apps/web/src/features/nodes/NodeProtocolsPanel.vue",
+          "line": 1
+        },
+        {
+          "path": "apps/web/src/features/nodes/nodes.composable.ts",
+          "line": 1
         }
       ]
     },
@@ -30,17 +33,20 @@
       "id": "control",
       "type": "backend",
       "label": "Control",
-      "sublabel": "校验与协调",
+      "sublabel": "保存与协调",
       "sources": [
         {
-          "path": "apps/control/src/modules/nodes/handlers.ts",
-          "line": 235,
-          "end_line": 251
+          "path": "apps/control/src/modules/protocols/handlers.ts",
+          "line": 1
         },
         {
           "path": "apps/control/src/modules/agents/dispatch.ts",
-          "line": 25,
-          "end_line": 74
+          "line": 27,
+          "end_line": 78
+        },
+        {
+          "path": "apps/control/src/modules/agents/configuration.ts",
+          "line": 1
         }
       ]
     },
@@ -48,17 +54,11 @@
       "id": "db",
       "type": "database",
       "label": "MongoDB",
-      "sublabel": "期望与观测分离",
+      "sublabel": "期望与观测",
       "sources": [
         {
-          "path": "apps/control/src/modules/nodes/configuration.ts",
-          "line": 1,
-          "end_line": 8
-        },
-        {
           "path": "apps/control/src/modules/nodes/store.ts",
-          "line": 333,
-          "end_line": 352
+          "line": 335
         }
       ]
     },
@@ -66,30 +66,33 @@
       "id": "agent",
       "type": "backend",
       "label": "Agent",
-      "sublabel": "串行 revision",
+      "sublabel": "验证执行与持久化",
       "sources": [
-        {
-          "path": "apps/node-agent/src/control/socket.client.ts",
-          "line": 225,
-          "end_line": 259
-        },
         {
           "path": "apps/node-agent/src/reconcile/configuration.ts",
           "line": 164,
-          "end_line": 228
+          "end_line": 267
+        },
+        {
+          "path": "apps/node-agent/src/control/reporting.ts",
+          "line": 1
         }
       ]
     },
     {
       "id": "xray",
-      "type": "backend",
-      "label": "Xray",
-      "sublabel": "独立容器",
+      "type": "external",
+      "label": "Xray-core",
+      "sublabel": "独立代理进程",
       "sources": [
         {
           "path": "apps/node-agent/src/main.ts",
-          "line": 28,
-          "end_line": 57
+          "line": 26,
+          "end_line": 67
+        },
+        {
+          "path": "apps/node-agent/src/xray/inbounds.ts",
+          "line": 1
         }
       ]
     }
@@ -99,130 +102,136 @@
       "id": "save",
       "from": "web",
       "to": "control",
-      "y": 170,
-      "label": "PUT configuration + expectedRevision",
+      "y": 160,
+      "label": "保存协议 + expectedRevision",
       "variant": "emphasis"
     },
     {
       "id": "persist",
       "from": "control",
       "to": "db",
-      "y": 210,
-      "label": "校验并保存完整 desired + revision"
+      "y": 200,
+      "label": "校验并写入完整目标配置",
+      "variant": "default"
     },
     {
       "id": "saved",
       "from": "db",
       "to": "control",
-      "y": 250,
-      "label": "持久化结果",
+      "y": 240,
+      "label": "新 revision",
       "variant": "return"
     },
     {
-      "id": "http",
+      "id": "accepted",
       "from": "control",
       "to": "web",
-      "y": 290,
-      "label": "200 { revision, config }",
-      "variant": "return",
-      "note": "保存成功，不表示已应用"
+      "y": 280,
+      "label": "202 / pending",
+      "variant": "return"
     },
     {
-      "id": "dispatch",
+      "id": "apply",
       "from": "control",
       "to": "agent",
-      "y": 370,
+      "y": 330,
       "label": "control:configuration:apply",
       "variant": "emphasis",
-      "note": "后台协调；唯一确认且已上报连接"
+      "note": "revision + operation + 完整 config"
     },
     {
       "id": "execute",
       "from": "agent",
       "to": "xray",
-      "y": 450,
-      "label": "官方校验 → 条件动态应用 / 重启",
-      "note": "先持久化恢复依据；失败回滚或保留 pending"
+      "y": 405,
+      "label": "私有 API / 必要时重启",
+      "variant": "emphasis",
+      "note": "先运行 Xray -test；按差异更新路由、用户或入站；端口变化可重建容器"
     },
     {
-      "id": "health",
+      "id": "healthy",
       "from": "xray",
       "to": "agent",
-      "y": 530,
-      "label": "执行结果 + 健康核对",
+      "y": 480,
+      "label": "执行结果与健康检查",
       "variant": "return"
     },
     {
       "id": "ack",
       "from": "agent",
       "to": "control",
-      "y": 570,
-      "label": "最终 ACK：appliedRevision / healthy",
+      "y": 520,
+      "label": "匹配 requestId 的应用 ACK",
       "variant": "return",
-      "note": "匹配 requestId 和 revision；60 秒超时为结果未知"
+      "note": "Agent 先持久保存状态；必须匹配 revision 且健康"
     },
     {
       "id": "report",
       "from": "agent",
       "to": "control",
-      "y": 650,
-      "label": "agent:status:report（独立采集）",
+      "y": 595,
+      "label": "agent:status:report",
       "variant": "dashed"
     },
     {
-      "id": "status",
+      "id": "snapshot",
       "from": "control",
       "to": "db",
-      "y": 690,
-      "label": "按 sequence 与指纹保存实际观测"
+      "y": 635,
+      "label": "保存新鲜状态快照",
+      "variant": "default"
     },
     {
-      "id": "status-ack",
+      "id": "report-ack",
       "from": "control",
       "to": "agent",
-      "y": 730,
-      "label": "ACK acceptedSequence",
+      "y": 675,
+      "label": "acceptedSequence",
       "variant": "return"
     },
     {
       "id": "poll",
       "from": "web",
       "to": "control",
-      "y": 770,
-      "label": "GET /api/nodes/:id"
+      "y": 715,
+      "label": "轮询节点详情",
+      "variant": "default"
     },
     {
-      "id": "read",
-      "from": "control",
-      "to": "db",
-      "y": 810,
-      "label": "读取 desired / snapshot / lastSeenAt"
-    },
-    {
-      "id": "observed",
-      "from": "db",
-      "to": "control",
-      "y": 850,
-      "label": "已保存状态",
-      "variant": "return"
-    },
-    {
-      "id": "ui",
+      "id": "render",
       "from": "control",
       "to": "web",
-      "y": 890,
-      "label": "连接、appliedRevision、健康分别展示",
+      "y": 755,
+      "label": "报告 / 健康 / revision",
       "variant": "return"
     }
   ],
   "cards": [
     {
-      "dot": "rose",
-      "title": "完成与故障边界",
+      "dot": "emerald",
+      "title": "成功边界",
       "items": [
-        "HTTP 保存返回先于异步配置应用；最终 ACK 只确认该 revision 的配置与健康",
-        "状态上报有独立 ACK 和幂等序号，不能用连接在线替代配置已生效",
-        "证书、套餐、IP 规则、凭据变化复用本链路；真实客户端连通另行验收"
+        "202 / pending 只代表目标已保存；成功 ACK 要求应用、健康和状态持久化完成。",
+        "最终核对目标 revision、appliedRevision 与 Xray 健康；客户端可用性另外验证。",
+        "状态上报与页面轮询独立运行；这里示意一次应用完成后的观测，不表示它们由 ACK 串行触发。",
+        "套餐、IP 限制、证书与用户授权可复用同一配置执行链路；业务决定仍在 Control。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "条件与失败",
+      "items": [
+        "只向已确认、已报告的唯一连接推送；部署与优化任务可能使协调延后。",
+        "配置 ACK 60 秒超时表示结果未知；后续读取状态，不把超时直接当作失败。",
+        "应用失败尝试回滚，回滚成功不算目标成功。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "与新增服务器的关系",
+      "items": [
+        "新增节点只登记并启动环境验证；首次安装必须手动发起部署。",
+        "本图从“已有节点保存协议配置”开始；下发的是完整节点配置，不是全局服务器列表。"
       ]
     }
   ]

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "订单、付款与交付链路",
+    "title": "订单、付款与交付 · 2026-12-14",
     "locale": "zh-CN",
-    "output": "commerce-architecture.html",
+    "output": "site/commerce-architecture.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/danielsss/aurelix.git",
-      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+      "revision": "cf8c542796b145339f21585be5c0d6203395e0e2"
     },
     "parentHref": "index.html"
   },
@@ -23,12 +23,12 @@
       "sublabel": "购买、Checkout、订单进度",
       "sources": [
         {
-          "path": "apps/control/src/routes/orders.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/web/src/features/purchase/purchase.client.ts",
+          "line": 5,
+          "end_line": 23
         }
       ],
-      "href": "api-reference.html"
+      "href": "control-functions.html#shared-order"
     },
     {
       "id": "purchase",
@@ -38,8 +38,7 @@
       "sources": [
         {
           "path": "apps/control/src/modules/orders/purchase.ts",
-          "line": 15,
-          "end_line": 44
+          "line": 1
         }
       ]
     },
@@ -51,13 +50,11 @@
       "sources": [
         {
           "path": "apps/control/src/modules/payments/checkout.ts",
-          "line": 282,
-          "end_line": 311
+          "line": 225
         },
         {
           "path": "apps/control/src/modules/payments/checkout.ts",
-          "line": 211,
-          "end_line": 240
+          "line": 300
         }
       ]
     },
@@ -69,13 +66,7 @@
       "sources": [
         {
           "path": "apps/control/src/modules/payments/stripe.ts",
-          "line": 1,
-          "end_line": 8
-        },
-        {
-          "path": "apps/control/src/core/stripe.ts",
-          "line": 8,
-          "end_line": 27
+          "line": 1
         }
       ]
     },
@@ -87,18 +78,15 @@
       "sources": [
         {
           "path": "apps/control/src/modules/orders/store.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 1
         },
         {
           "path": "apps/control/src/modules/payments/store.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 1
         },
         {
           "path": "apps/control/src/modules/fulfillment/store.ts",
-          "line": 40,
-          "end_line": 55
+          "line": 1
         }
       ]
     },
@@ -110,8 +98,7 @@
       "sources": [
         {
           "path": "apps/control/src/modules/orders/recovery.ts",
-          "line": 18,
-          "end_line": 45
+          "line": 24
         }
       ]
     },
@@ -123,26 +110,28 @@
       "sources": [
         {
           "path": "apps/control/src/modules/traffic/accounting.ts",
-          "line": 30,
-          "end_line": 35
+          "line": 30
+        },
+        {
+          "path": "apps/control/src/modules/traffic/store.ts",
+          "line": 1
         }
-      ]
+      ],
+      "href": "control-functions.html#traffic-pack"
     },
     {
       "id": "worker",
       "type": "backend",
       "label": "FulfillmentWorker",
-      "sublabel": "共享复用；独享才采购部署",
+      "sublabel": "独享任务 · 租约与检查点",
       "sources": [
         {
           "path": "apps/control/src/modules/fulfillment/worker.ts",
-          "line": 288,
-          "end_line": 301
+          "line": 19
         },
         {
-          "path": "apps/control/src/modules/fulfillment/worker.ts",
-          "line": 123,
-          "end_line": 157
+          "path": "apps/control/src/modules/fulfillment/dedicated.strategy.ts",
+          "line": 245
         }
       ]
     },
@@ -150,35 +139,35 @@
       "id": "cloud",
       "type": "cloud",
       "label": "Lighthouse + SSH",
-      "sublabel": "仅 live 独享；未知先协调",
+      "sublabel": "dry-run 预检 / live 创建与安装",
       "sources": [
         {
-          "path": "apps/control/src/modules/fulfillment/worker.ts",
-          "line": 123,
-          "end_line": 157
+          "path": "apps/control/src/modules/cloud-resources/lighthouse-provisioner.ts",
+          "line": 105
         },
         {
           "path": "apps/control/src/modules/provisioning/fulfillment-deployment.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 1
         }
       ]
     },
     {
       "id": "auth",
       "type": "backend",
-      "label": "授权与健康确认",
-      "sublabel": "套餐实例 → 完整配置 → ACK",
+      "label": "会员授权协调",
+      "sublabel": "节点配置 / 目标 / 健康确认",
       "sources": [
         {
-          "path": "apps/control/src/modules/fulfillment/worker.ts",
-          "line": 197,
-          "end_line": 212
+          "path": "apps/control/src/modules/memberships/reconcile.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/dedicated.strategy.ts",
+          "line": 230
         },
         {
           "path": "apps/control/src/modules/agents/dispatch.ts",
-          "line": 78,
-          "end_line": 117
+          "line": 80
         }
       ],
       "href": "control-config-sequence.html"
@@ -191,16 +180,27 @@
       "sources": [
         {
           "path": "apps/control/src/modules/orders/intervention.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 1
         },
         {
           "path": "apps/control/src/modules/payments/disputes.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 1
         }
       ],
-      "href": "control-functions.html"
+      "href": "control-functions.html#admin-order"
+    },
+    {
+      "id": "shared",
+      "type": "backend",
+      "label": "共享业务交付",
+      "sublabel": "会员归属确认后 ready",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/fulfillment/shared.strategy.ts",
+          "line": 12
+        }
+      ],
+      "href": "control-functions.html#shared-order"
     }
   ],
   "connections": [
@@ -264,21 +264,21 @@
       "id": "recovery-worker",
       "from": "recovery",
       "to": "worker",
-      "label": "套餐任务",
+      "label": "独享交付任务",
       "variant": "dashed"
     },
     {
       "id": "worker-cloud",
       "from": "worker",
       "to": "cloud",
-      "label": "live 独享分支",
+      "label": "预检 / live 采购安装",
       "variant": "default"
     },
     {
       "id": "worker-auth",
       "from": "worker",
       "to": "auth",
-      "label": "授权 / 就绪检查",
+      "label": "独享等待目标确认",
       "variant": "default"
     },
     {
@@ -294,25 +294,54 @@
       "to": "ledger",
       "label": "记录争议 / 审计",
       "variant": "default"
+    },
+    {
+      "id": "shared-delivery",
+      "from": "recovery",
+      "to": "shared",
+      "label": "共享分支"
+    },
+    {
+      "id": "grant-reconcile",
+      "from": "recovery",
+      "to": "auth",
+      "label": "会员变化后协调",
+      "variant": "dashed"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "分支",
+      "title": "同一 Control 进程的模块协作",
       "items": [
-        "共享套餐复用节点池，不走云采购或 SSH",
-        "流量包记账户共享钱包，不新建套餐实例或节点",
-        "独享 live 采购才继续云资源、SSH、Agent 和授权健康链路；DryRun 只到预检"
+        "Purchase、Checkout、OrderRecovery、Fulfillment、授权与钱包都是 Control 内部模块；不是各自部署的微服务。",
+        "付款核验先于业务恢复；后台任务持久租约与检查点不等于独立 Worker 服务。"
       ]
     },
     {
-      "dot": "rose",
-      "title": "支付和交付分离",
+      "dot": "emerald",
+      "title": "三条交付分支",
       "items": [
-        "浏览器跳转与 HTTP 201 不证明支付；付款确认不证明交付",
-        "创建云资源结果未知先只读恢复，不能盲目重复购买",
-        "人工异常处理和争议记录不等于退款、平台裁决或已完成交付"
+        "流量包：只幂等入账户共享钱包，不新建会员、节点或 VPS。",
+        "共享套餐：验证会员归属后业务 ready，不等待每个节点授权 ACK；节点可用性仍单独验证。",
+        "独享套餐：dry-run 只到云预检；live 继续云资源、SSH 安装与独享授权健康确认。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "恢复与确认边界",
+      "items": [
+        "浏览器回跳或 HTTP 201 不证明支付；付款、权益、履约与代理运行就绪分开。",
+        "未知云创建结果先查询资源与身份，不能盲目重复购买；失败与人工异常分别记录。",
+        "人工关闭异常、争议证据导出和退款不是同一个操作。以本地与外部已确认结果为准。"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "源码快照",
+      "items": [
+        "cf8c542 · 2026-12-14；不包含发布工作流与版本的未提交改动。",
+        "API 阅读器保留其 2026-12-05 契约快照，当前操作链路以新版 Control 说明为准。"
       ]
     }
   ]

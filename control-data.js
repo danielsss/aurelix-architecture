@@ -1,6 +1,6 @@
 window.CONTROL_GUIDE = {
-  "revision": "0b6cd0d4e5ddf15b03351a020c969bb11776c863",
-  "date": "2026-11-25",
+  "revision": "cf8c542796b145339f21585be5c0d6203395e0e2",
+  "date": "2026-12-14",
   "operations": [
     {
       "id": "add-node",
@@ -45,15 +45,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/web/src/features/nodes/AddNodeDialog.vue",
-          "line": 71
+          "line": 107
         },
         {
           "path": "apps/control/src/modules/nodes/handlers.ts",
-          "line": 54
+          "line": 150
         },
         {
           "path": "apps/control/src/modules/nodes/store.ts",
-          "line": 78
+          "line": 125
         }
       ],
       "api": "POST /api/nodes/preflight → POST /api/nodes → POST /api/nodes/:id/verification",
@@ -95,7 +95,7 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/provisioning/handlers.ts",
-          "line": 25
+          "line": 32
         }
       ],
       "api": "节点 Docker 检查 / 安装接口；安装请求需要 confirmed=true",
@@ -144,7 +144,7 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/provisioning/handlers.ts",
-          "line": 118
+          "line": 136
         },
         {
           "path": "apps/control/src/modules/provisioning/deployment.ts",
@@ -152,7 +152,7 @@ window.CONTROL_GUIDE = {
         },
         {
           "path": "apps/control/src/modules/protocols/configuration.ts",
-          "line": 189
+          "line": 197
         }
       ],
       "api": "POST /api/nodes/:id/deployment（后台任务）",
@@ -194,11 +194,11 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/provisioning/agent-update.ts",
-          "line": 8
+          "line": 30
         },
         {
           "path": "apps/control/src/modules/provisioning/deployment.ts",
-          "line": 162
+          "line": 165
         }
       ],
       "api": "读取更新计划 → 提交 Agent 更新任务",
@@ -215,7 +215,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "准备登录材料",
           "actor": "管理员",
-          "action": "在 SSH 密钥页面生成 Ed25519 密钥对，并在添加节点时选择；也可直接提供节点登录信息。生成密钥不会自动把公钥装到服务器。",
+          "action": "在 SSH 密钥页生成 Ed25519 密钥；手动节点需要预先授权公钥，独享自动交付可按任务向云账户导入对应公钥。节点登录信息仍单独保存。",
           "state": "Control 加密保存生成的私钥，展示公钥和指纹。",
           "evidence": "目标服务器允许指定用户和密钥登录。"
         },
@@ -229,7 +229,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "按需继续维护",
           "actor": "管理员",
-          "action": "只有你发起部署、更新或维护时，Control 才使用这些凭证执行对应任务。",
+          "action": "手动部署、Agent 更新和维护使用节点凭证；密钥删除前检查套餐、订单、交付任务和节点引用，已有部署密钥受保护。",
           "state": "不会因此轮换 Agent token 或代理用户。",
           "evidence": "SSH 登录可用与 Agent 在线分别检查。"
         }
@@ -239,20 +239,70 @@ window.CONTROL_GUIDE = {
       "failure": "按地址、端口、用户名、密钥和指纹逐项排查；不要用“Agent 在线”推断 SSH 必定可用。",
       "sources": [
         {
-          "path": "apps/control/src/modules/ssh-keys/handlers.ts",
-          "line": 7
+          "path": "apps/control/src/modules/ssh-keys/store.ts",
+          "line": 32
         },
         {
           "path": "apps/control/src/modules/nodes/handlers.ts",
-          "line": 87
+          "line": 191
         },
         {
-          "path": "apps/control/src/modules/ssh-keys/store.ts",
-          "line": 27
+          "path": "apps/web/src/features/nodes/NodeSshAccess.vue",
+          "line": 51
+        },
+        {
+          "path": "apps/control/src/modules/ssh-keys/usage.ts",
+          "line": 1
         }
       ],
-      "api": "SSH 密钥保存；节点 SSH 信息更新",
+      "api": "GET / POST / DELETE /api/ssh-keys；PUT /api/nodes/:id/ssh",
       "next": "deploy"
+    },
+    {
+      "id": "batch-upgrade",
+      "group": "服务器接入",
+      "title": "批量升级 Agent",
+      "where": "节点管理 → Agent 批量升级",
+      "answer": "Control 通过 MongoDB 持久队列串行升级节点，复用单节点 SSH 更新；没有新增 Agent 自升级事件。",
+      "impact": "依次替换 Agent 容器，不等于批量重装 Xray",
+      "steps": [
+        {
+          "title": "冻结批次目标",
+          "actor": "Control",
+          "action": "保存节点清单与目标镜像，首个任务解析 digest 后后续复用。",
+          "state": "存在运行 / 暂停 / 停止中批次时拒绝新建。",
+          "evidence": "批次与每个节点的状态可读。"
+        },
+        {
+          "title": "依次执行与确认",
+          "actor": "Control → SSH → Agent",
+          "action": "跳过离线、不健康、无可信 SSH 或忙碌节点，其他节点按已有更新流程确认。",
+          "state": "预检不可达可跳过；实际失败会暂停批次。",
+          "evidence": "逐项核对 succeeded / skipped / failed，不只看批次结束。"
+        },
+        {
+          "title": "继续或停止",
+          "actor": "管理员 → Control",
+          "action": "暂停后可继续；停止取消尚未执行项，正在执行项等结果。重启恢复时不重放已领取 SSH。",
+          "state": "队列状态与节点部署状态独立持久化。",
+          "evidence": "当前项完成，剩余任务符合继续或停止选择。"
+        }
+      ],
+      "success": "目标节点逐项结果明确，新 Agent 版本与健康确认通过。",
+      "trap": "批次 completed 可以包含跳过项，不能说所有节点都已升级。",
+      "failure": "检查跳过原因、当前 deploymentId、暂停错误和 SSH 归属。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/agent-upgrades/queue.ts",
+          "line": 32
+        },
+        {
+          "path": "apps/control/src/modules/agent-upgrades/store.ts",
+          "line": 1
+        }
+      ],
+      "api": "GET / POST /api/agent-upgrades；POST /api/agent-upgrades/:id",
+      "next": "update-agent"
     },
     {
       "id": "protocol",
@@ -290,15 +340,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/protocols/handlers.ts",
-          "line": 17
-        },
-        {
-          "path": "apps/control/src/modules/agents/configuration.ts",
-          "line": 18
+          "line": 19
         },
         {
           "path": "apps/node-agent/src/reconcile/configuration.ts",
-          "line": 162
+          "line": 164
+        },
+        {
+          "path": "apps/node-agent/src/main.ts",
+          "line": 29
         }
       ],
       "api": "PUT /api/nodes/:id/protocols；control:configuration:apply",
@@ -322,7 +372,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "选择执行方式",
           "actor": "Agent",
-          "action": "用官方 Xray 二进制验证候选文件，再根据实际差异选择用户 API、入站 API 或重启执行。",
+          "action": "用固定官方 Xray 二进制验证候选文件，按路由、用户、入站差异或完整重启执行；端口映射变化可能先重建所属 Xray 容器。",
           "state": "本地先记录应用中状态，成功后持久保存目标版本。",
           "evidence": "查看 applied / attempted 及错误码。"
         },
@@ -344,7 +394,7 @@ window.CONTROL_GUIDE = {
         },
         {
           "path": "apps/node-agent/src/reconcile/configuration.ts",
-          "line": 162
+          "line": 164
         }
       ],
       "api": "PUT /api/nodes/:id/configuration",
@@ -386,15 +436,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/xray-users/handlers.ts",
-          "line": 36
+          "line": 107
         },
         {
-          "path": "apps/node-agent/src/reconcile/configuration.ts",
-          "line": 203
+          "path": "apps/control/src/routes/xray-users.ts",
+          "line": 4
         },
         {
           "path": "apps/web/src/features/nodes/NodeDetail.vue",
-          "line": 31
+          "line": 48
         }
       ],
       "api": "GET 入站 users?source=runtime；用户 POST / PUT / DELETE",
@@ -436,11 +486,11 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/certificates/handlers.ts",
-          "line": 12
+          "line": 44
         },
         {
           "path": "apps/control/src/modules/certificates/handlers.ts",
-          "line": 32
+          "line": 81
         }
       ],
       "api": "PUT / DELETE /api/nodes/:id/domain",
@@ -482,15 +532,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/certificates/renewal.ts",
-          "line": 1
+          "line": 8
         },
         {
           "path": "apps/control/src/modules/certificates/application.ts",
-          "line": 1
+          "line": 8
         },
         {
           "path": "apps/control/src/modules/certificates/handlers.ts",
-          "line": 86
+          "line": 111
         }
       ],
       "api": "POST certificate/renew；PUT certificate/automatic；POST certificate/apply",
@@ -514,7 +564,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "满足连接条件后下发",
           "actor": "Control → Agent",
-          "action": "协调器仅向已确认、已报告的唯一有效连接推送，跳过不适宜并发的任务；使用稳定 requestId。",
+          "action": "协调器先计算会员、IP 限制与套餐撤销，保存完整期望配置后，向已确认且已报告的唯一有效连接推送；繁忙任务会延后执行。",
           "state": "发送 control:configuration:apply，载荷为 revision、operation、完整 config。",
           "evidence": "失联期间保持待协调；不能假定浏览器等待即执行完成。"
         },
@@ -534,20 +584,20 @@ window.CONTROL_GUIDE = {
         }
       ],
       "success": "目标 revision 已应用，Xray 健康；业务可用还需要真实客户端连接验证。",
-      "trap": "在线 ≠ 健康；已保存 ≠ 已应用；超时 ≠ 一定失败；回滚成功 ≠ 目标成功。",
+      "trap": "在线 ≠ 健康；202 ≠ 已应用；订单 ready ≠ 节点配置 ready；超时结果未知，不能当作确定失败。",
       "failure": "按保存冲突、连接条件、配置验证、执行、健康、回滚六个边界定位。",
       "sources": [
         {
           "path": "apps/control/src/modules/agents/dispatch.ts",
-          "line": 20
+          "line": 27
         },
         {
           "path": "apps/control/src/modules/agents/configuration.ts",
-          "line": 18
+          "line": 20
         },
         {
           "path": "apps/node-agent/src/reconcile/configuration.ts",
-          "line": 162
+          "line": 164
         }
       ],
       "api": "control:configuration:apply → ACK；agent:status:report",
@@ -558,42 +608,46 @@ window.CONTROL_GUIDE = {
       "group": "套餐与授权",
       "title": "管理节点池",
       "where": "节点池 → 创建 / 编辑",
-      "answer": "节点池是套餐可使用的节点集合。把服务器加入池不会将“节点记录”广播给所有 Xray；相关会员授权由协调器按池计算。",
+      "answer": "节点池供共享套餐选择节点。新加入的节点必须已有受支持入站、当前部署就绪、健康且生效 revision 匹配；新增未部署节点不能直接入池。池变化后触发相关会员重新协调。",
       "impact": "可能间接改变会员在各节点上的授权",
       "steps": [
         {
-          "title": "选择实际节点",
-          "actor": "管理员 → Control",
-          "action": "创建或编辑池，提交节点 ID 与 expectedRevision；服务端验证节点存在。",
-          "state": "保存池及其节点集合。",
-          "evidence": "集合正确，版本更新成功。"
+          "title": "准备就绪节点",
+          "actor": "管理员 / Control",
+          "action": "先部署并确认 VLESS、VMess 或 Trojan 入站可用，最新健康与目标 revision 匹配，且没有部署或优化占用。",
+          "state": "新加入与已在池内的节点校验边界不同。",
+          "evidence": "POOL_NODE_NOT_READY 表示仍需先完成部署或应用。"
         },
         {
-          "title": "检查套餐与授权约束",
-          "actor": "Control",
-          "action": "池被套餐绑定和已存在的授权引用时，删除节点等变更可能被拒绝，避免悬挂授权。",
-          "state": "POOL_GRANTS_IN_USE 等冲突需先处理归属。",
-          "evidence": "查看具体冲突，而不是反复提交。"
+          "title": "保存节点集合",
+          "actor": "Control → MongoDB",
+          "action": "按 expectedRevision 校验并保存池，通知相关会员协调。当前更新接口不再沿用旧版 POOL_GRANTS_IN_USE 禁止移除规则。",
+          "state": "目标池集合更新，不代表每个旧节点已撤权。",
+          "evidence": "检查池 revision 与新旧节点列表。"
         },
         {
-          "title": "等待会员协调",
-          "actor": "Control → 节点配置",
-          "action": "会员协调器读取有效会员及其套餐池，计算各节点需要的用户配置；有变化时产生新 revision。",
-          "state": "每个节点独立执行，可能部分完成。",
-          "evidence": "逐目标检查会员交付与节点 appliedRevision。"
+          "title": "增补与撤销授权",
+          "actor": "Control → Agent → Xray",
+          "action": "根据当前池与历史会员绑定，为新增节点生成用户，对已移除节点撤销本会员归属的用户。",
+          "state": "各节点独立产生配置目标与确认状态。",
+          "evidence": "逐目标检查授权应用 / 撤销，离线节点保持待协调。"
         }
       ],
       "success": "池保存成功；涉及会员的变更已在目标节点完成协调。",
-      "trap": "入池不等于节点已部署，也不等于所有网站用户都获得该节点。",
-      "failure": "检查引用冲突、套餐归属及成员目标的 pending / failed 状态。",
+      "trap": "入池不等于所有用户得到授权；移出池也不表示离线节点的旧配置已被即时撤销。",
+      "failure": "检查节点就绪校验、池版本冲突，以及会员在新旧节点上的逐目标交付状态。",
       "sources": [
         {
           "path": "apps/control/src/modules/node-pools/handlers.ts",
-          "line": 25
+          "line": 19
+        },
+        {
+          "path": "apps/control/src/modules/node-pools/readiness.ts",
+          "line": 28
         },
         {
           "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "line": 148
         }
       ],
       "api": "节点池创建 / 更新（乐观并发）",
@@ -604,13 +658,13 @@ window.CONTROL_GUIDE = {
       "group": "套餐与授权",
       "title": "创建、发布、停止与关闭套餐",
       "where": "套餐 → 创建 / 状态操作",
-      "answer": "套餐定义会员条件并绑定节点池。停止接纳与关闭套餐的效果不同：关闭会启动已归属授权的撤销。",
+      "answer": "套餐现已包含共享 / 独享类型、价格、Stripe 产品、展示系列与部署模板。共享套餐绑定节点池，独享套餐的每份会员持有自己的节点；已上架套餐需先停售再编辑。",
       "impact": "关闭套餐会间接撤销 Xray 用户",
       "steps": [
         {
           "title": "创建并校验规则",
           "actor": "管理员 → Control",
-          "action": "设置节点池、周期、月流量等；检查池绑定归属。更新使用 expectedRevision。",
+          "action": "选择共享节点池或独享部署模板，设置服务周期、价格、月流量、IP 上限、Stripe 产品及展示系列；不限流量使用空额度。",
           "state": "保存套餐定义；已发布套餐编辑受限制。",
           "evidence": "套餐周期与池符合服务端约束。"
         },
@@ -624,37 +678,37 @@ window.CONTROL_GUIDE = {
         {
           "title": "关闭并撤销",
           "actor": "Control → 节点配置",
-          "action": "关闭会触发后台撤销，按已归属绑定移除相应用户，避免删除无关配置。",
+          "action": "关闭套餐触发归属授权撤销；停售或关闭还会停止关联活动。撤销只修改相关会员用户配置，逐节点确认。",
           "state": "撤销任务产生节点配置目标；离线节点无法即时完成。",
           "evidence": "检查撤销进度和各节点实际应用状态。"
         }
       ],
       "success": "套餐状态正确；关闭时还需确认授权撤销已应用。",
-      "trap": "套餐管理不等于已实现支付或自动订单；本页描述当前的管理与手动开通链路。",
+      "trap": "套餐定义、一次性订单、自动续费订阅和代理客户端订阅是不同对象。支付已实现，不能再把它标成未实现。",
       "failure": "检查版本冲突、池独占约束、周期校验及撤销目标错误。",
       "sources": [
         {
           "path": "apps/control/src/modules/plans/handlers.ts",
-          "line": 1
+          "line": 144
         },
         {
           "path": "apps/control/src/modules/plans/revocation.ts",
-          "line": 48
+          "line": 8
         },
         {
           "path": "apps/control/src/modules/memberships/eligibility.ts",
-          "line": 6
+          "line": 4
         }
       ],
       "api": "套餐创建 / 更新 / 状态切换；关闭异步撤销",
-      "next": "membership"
+      "next": "shared-order"
     },
     {
       "id": "membership",
       "group": "套餐与授权",
       "title": "为用户开通会员",
       "where": "用户 → 开通会员",
-      "answer": "开通会员会生成业务权益，并按套餐节点池生成对应 Xray 用户配置；HTTP 202 只表示交付开始。",
+      "answer": "手动开通会生成会员实例并开始授权协调。共享会员使用套餐池；独享会员没有 dedicatedNodeId 时保持准备中，手动开通本身不能当作已自动购买 VPS。",
       "impact": "向目标节点增加会员代理授权",
       "steps": [
         {
@@ -667,7 +721,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "计算节点目标",
           "actor": "Control",
-          "action": "读取套餐池、有效期、账户和额度状态；为每个目标节点准备连接凭证与受管用户。",
+          "action": "依据共享池或会员独享节点计算授权目标；检查到期、取消、账户、套餐和可用流量等条件，生成对应代理用户与归属绑定。",
           "state": "保存归属绑定和待应用目标。",
           "evidence": "查看目标节点集合与会员状态。"
         },
@@ -682,7 +736,7 @@ window.CONTROL_GUIDE = {
           "title": "交付客户端入口",
           "actor": "用户 → Control",
           "action": "订阅生成器仅交付当前可证明已确认配置及有效绑定的入口。",
-          "state": "订阅交付不再改写 Xray。",
+          "state": "共享 / 独享权益、目标应用、客户端订阅交付分别确认。",
           "evidence": "开通完成后预览订阅并以真实客户端测试。"
         }
       ],
@@ -692,19 +746,19 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/users/handlers.ts",
-          "line": 39
+          "line": 87
         },
         {
           "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "line": 148
         },
         {
-          "path": "apps/control/src/modules/subscriptions/endpoints.ts",
-          "line": 117
+          "path": "apps/control/src/modules/memberships/resources.ts",
+          "line": 4
         }
       ],
       "api": "手动开通会员 → 后台协调 → 订阅生成",
-      "next": "subscription"
+      "next": "cancel-membership"
     },
     {
       "id": "campaign",
@@ -737,16 +791,16 @@ window.CONTROL_GUIDE = {
         }
       ],
       "success": "领取记录、会员权益和节点交付均完成。",
-      "trap": "活动额度是业务规则，不表示每个节点已同步或实现实时硬限速。",
+      "trap": "活动领取是会员权益发放，不等于一笔 Stripe 支付，也不能用领取成功代替节点实际生效。",
       "failure": "先区分资格 / 名额错误与领取后的会员交付错误。",
       "sources": [
         {
           "path": "apps/control/src/modules/campaigns/handlers.ts",
-          "line": 34
+          "line": 53
         },
         {
-          "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "path": "apps/control/src/modules/campaigns/delivery.ts",
+          "line": 9
         }
       ],
       "api": "活动创建 / 领取 → 会员交付",
@@ -757,7 +811,7 @@ window.CONTROL_GUIDE = {
       "group": "套餐与授权",
       "title": "网站用户与会员状态",
       "where": "用户 → 详情（状态只读）",
-      "answer": "当前 Dashboard 支持查询网站用户与会员、手动开通会员；未发现停用账户按钮或对应管理更新接口。底层资格判断已处理 user-disabled，账户停用后的撤销机制与页面可执行操作需要分开。",
+      "answer": "Dashboard 可查询网站用户、注册 / 获客统计、会员及用量，并手动开通或取消一份会员；网站账户停用仍不能凭底层 user-disabled 判断冒充页面已有按钮。",
       "impact": "查询不改 Xray；账户被停用后的协调会撤销授权",
       "steps": [
         {
@@ -777,7 +831,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "跟踪授权变化",
           "actor": "Control → Agent → Xray",
-          "action": "被阻断会员的受管授权由协调器移除，逐节点等待应用；页面查询本身不会触发账户停用。",
+          "action": "取消会员是现有管理动作：保存 cancelledAt、操作者与原因，中止未完交付，再经协调器撤销该会员授权。",
           "state": "可能先处于 pausing，再确认 paused。",
           "evidence": "检查目标撤销结果；离线节点不能据此承诺即时停用。"
         }
@@ -792,15 +846,449 @@ window.CONTROL_GUIDE = {
         },
         {
           "path": "apps/control/src/modules/memberships/eligibility.ts",
-          "line": 6
+          "line": 4
+        }
+      ],
+      "api": "GET /api/users；GET /api/users/:id；注册 / 获客统计；手动开通与取消会员",
+      "next": "cancel-membership"
+    },
+    {
+      "id": "series",
+      "group": "套餐与授权",
+      "title": "套餐展示系列与顺序",
+      "where": "套餐管理 → 展示系列",
+      "answer": "系列只组织门户展示，不拥有价格或授权；价格仍属于具体套餐。",
+      "impact": "只改展示，不直接改 Xray",
+      "steps": [
+        {
+          "title": "维护双语系列",
+          "actor": "管理员 → Control",
+          "action": "编辑系列名称、说明等展示字段。",
+          "state": "保存 plan_series。",
+          "evidence": "门户使用正确语言的系列。"
+        },
+        {
+          "title": "关联具体套餐",
+          "actor": "Control",
+          "action": "套餐以 seriesId 关联系列，套餐自己保留商业配置。",
+          "state": "不创建额外会员或节点。",
+          "evidence": "系列中的实际套餐正确。"
+        },
+        {
+          "title": "调整展示顺序",
+          "actor": "管理员 → Control",
+          "action": "顺序保存至独立单记录，最后一次保存生效。",
+          "state": "顺序更新不改变购买者权益。",
+          "evidence": "刷新门户检查排列。"
+        }
+      ],
+      "success": "系列与排序按预期展示。",
+      "trap": "系列不是新的计费商品或共享流量池。",
+      "failure": "区分系列失效、套餐未上架与排序保存。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/plans/series-store.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/plans/handlers.ts",
+          "line": 1
+        }
+      ],
+      "api": "套餐系列 CRUD / 展示顺序接口",
+      "next": "plan"
+    },
+    {
+      "id": "cancel-membership",
+      "group": "套餐与授权",
+      "title": "取消一份用户会员",
+      "where": "用户 → 会员详情 → 取消",
+      "answer": "管理员取消的是指定会员，记录原因与操作者，并停止未完交付；撤销代理授权通过后续配置协调完成。",
+      "impact": "异步撤销该会员的代理授权",
+      "steps": [
+        {
+          "title": "核对对象与原因",
+          "actor": "管理员 → Control",
+          "action": "检查账户归属和会员 ID，提交取消原因及可选说明。",
+          "state": "不取消同一用户的其他会员。",
+          "evidence": "确认会员及受影响的节点。"
+        },
+        {
+          "title": "持久取消并中止交付",
+          "actor": "Control → MongoDB",
+          "action": "保存 cancelledAt，停止关联待办交付；重复取消返回当前结果。",
+          "state": "业务状态立即为 cancelled，远端可能尚未应用。",
+          "evidence": "取消记录与关联任务结果可查。"
+        },
+        {
+          "title": "等待目标撤销",
+          "actor": "Control → Agent → Xray",
+          "action": "协调器按历史绑定撤销该会员用户，离线节点等待恢复。",
+          "state": "不是云实例销毁或自动退款。",
+          "evidence": "逐节点核对撤销，别用 cancelled 状态代替远端确认。"
+        }
+      ],
+      "success": "会员已取消且相关节点撤销结果明确。",
+      "trap": "取消会员、取消下期自动续费与退款是不同操作。",
+      "failure": "先看归属、交付中止与配置目标；退款问题另查退款流程。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/users/handlers.ts",
+          "line": 138
+        },
+        {
+          "path": "apps/control/src/modules/memberships/eligibility.ts",
+          "line": 10
         },
         {
           "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "line": 1
         }
       ],
-      "api": "GET /api/users；GET /api/users/:id；POST /api/users/:id/memberships",
-      "next": "revision"
+      "api": "POST /api/users/:id/memberships/:membershipId/cancel",
+      "next": "refund"
+    },
+    {
+      "id": "coupon",
+      "group": "套餐与授权",
+      "title": "优惠码与核销",
+      "where": "Dashboard → 优惠码；购买 → 优惠预览",
+      "answer": "优惠码由服务端验证资格、适用范围与金额，报价和订单保留优惠快照；浏览器预览不能绕过最终校验。",
+      "impact": "只影响商业报价与权益交付前置条件",
+      "steps": [
+        {
+          "title": "创建与启停",
+          "actor": "管理员 → Control",
+          "action": "保存优惠规则、范围和领取限制，查看核销记录。",
+          "state": "规则状态不直接改变既有 Xray 用户。",
+          "evidence": "优惠码状态与适用套餐正确。"
+        },
+        {
+          "title": "预览服务端报价",
+          "actor": "用户 → Control",
+          "action": "校验账户、代码及所选商品，返回服务端折扣结果。",
+          "state": "预览不等于已经支付或永久占用优惠。",
+          "evidence": "最终订单报价再次核对。"
+        },
+        {
+          "title": "锁定与核销",
+          "actor": "Control",
+          "action": "购买服务结合优惠规则创建订单，按持久核销与支付 / 恢复流程处理。",
+          "state": "重试复用已有订单快照。",
+          "evidence": "订单金额与核销状态一致。"
+        }
+      ],
+      "success": "订单实际优惠与核销记录一致。",
+      "trap": "优惠预览成功不表示套餐已购买或会员已开通。",
+      "failure": "查看资格、范围、次数、状态与订单冲突。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/coupons/service.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/orders/purchase.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/routes/coupons.ts",
+          "line": 4
+        }
+      ],
+      "api": "优惠码管理 / 核销；POST /api/account/coupons/preview",
+      "next": "shared-order"
+    },
+    {
+      "id": "shared-order",
+      "group": "交易与交付",
+      "title": "购买共享套餐",
+      "where": "门户 → 套餐 → 购买；Dashboard → 订单",
+      "answer": "建单锁定套餐和价格快照；付款经服务端确认后开通会员。共享订单业务交付 ready 不等待节点部署或每个授权 ACK，运行可用性要另查。",
+      "impact": "通过会员协调间接增加代理授权",
+      "steps": [
+        {
+          "title": "创建幂等订单",
+          "actor": "用户 → Control",
+          "action": "服务端重查套餐与请求版本，锁定周期、金额、资源类型和优惠，客户端不能提交任意价格。",
+          "state": "保存待付款订单与快照。",
+          "evidence": "订单金额与选择一致，同一请求不会重复建单。"
+        },
+        {
+          "title": "核验付款并赋予权益",
+          "actor": "Control ↔ Stripe",
+          "action": "回调或后台恢复核验权威付款结果，幂等创建 / 延长对应会员。",
+          "state": "付款与权益状态分别保存。",
+          "evidence": "paid 与 entitlement applied 均确认。"
+        },
+        {
+          "title": "分开看交付与节点",
+          "actor": "Control",
+          "action": "共享策略确认会员归属后标记业务交付 ready，节点用户仍由会员协调处理。",
+          "state": "不为共享订单创建专属 VPS。",
+          "evidence": "检查会员目标、订阅入口及真实连接。"
+        }
+      ],
+      "success": "付款、业务权益和节点授权分别确认。",
+      "trap": "订单 ready 不能替代 Xray 健康与 appliedRevision。",
+      "failure": "依次检查支付尝试、权益恢复、会员目标与订阅交付。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/purchase.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/orders/recovery.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/fulfillment/shared.strategy.ts",
+          "line": 12
+        }
+      ],
+      "api": "POST /api/account/orders → POST /api/account/orders/:id/checkout",
+      "next": "payment"
+    },
+    {
+      "id": "dedicated-order",
+      "group": "交易与交付",
+      "title": "独享套餐自动交付 VPS",
+      "where": "独享套餐购买 → 订单交付时间线",
+      "answer": "独享订单在付款与权益确认后，执行云资源操作、登记节点、Docker / Agent 安装，再确认独享授权。dry-run 只做云预检，不能产生可用节点。",
+      "impact": "live 模式可创建服务器并安装服务",
+      "steps": [
+        {
+          "title": "冻结资源与执行模式",
+          "actor": "Control → MongoDB",
+          "action": "锁定云账号、区域、SKU、镜像、SSH 公钥、节点镜像与 dry-run/live；使用稳定云请求身份。",
+          "state": "模式与请求哈希不能在重试时隐式改变。",
+          "evidence": "查看订单快照与交付阶段。"
+        },
+        {
+          "title": "创建或核对云实例",
+          "actor": "Control → 腾讯云",
+          "action": "live 调用 CreateInstances；结果未知先按资源标识、名称与标签核对，不能把超时当未购买。dry-run 返回 preflight_passed。",
+          "state": "云操作、实例与任务租约分别持久化。",
+          "evidence": "确认唯一实例、身份、地址与可信指纹。"
+        },
+        {
+          "title": "安装并确认独享授权",
+          "actor": "Control → SSH → Agent → Xray",
+          "action": "按持久任务进行网络准备、Docker 与 Agent 部署，绑定会员独享节点，等待配置、健康与授权就绪。",
+          "state": "创建成功 / 容器启动 / 会员可用是不同阶段。",
+          "evidence": "任务时间线与 dedicatedNodeId、节点目标一致。"
+        }
+      ],
+      "success": "live 云资源、节点安装和会员授权都确认；真实客户端另验。",
+      "trap": "源码支持 live 不等于当前环境开启 live；预检通过也不是交付完成。",
+      "failure": "查看 cloud_wait、安装、authorization、unknown 与 manual_required；不要盲目重复采购。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/fulfillment/dedicated.strategy.ts",
+          "line": 255
+        },
+        {
+          "path": "apps/control/src/modules/cloud-resources/lighthouse-provisioner.ts",
+          "line": 105
+        },
+        {
+          "path": "apps/control/src/modules/provisioning/fulfillment-deployment.ts",
+          "line": 1
+        }
+      ],
+      "api": "订单 → FulfillmentWorker → 腾讯云 / SSH → 会员协调",
+      "next": "admin-order"
+    },
+    {
+      "id": "payment",
+      "group": "交易与交付",
+      "title": "Stripe 付款与 Webhook",
+      "where": "购买付款弹窗 / 订单详情",
+      "answer": "浏览器返回、点“我已付款”或关闭窗口都不是付款凭据。Control 验证 Stripe 签名与对象，并通过主动查询和后台恢复确认付款。",
+      "impact": "付款本身不直接调用 Xray",
+      "steps": [
+        {
+          "title": "创建 Checkout",
+          "actor": "Control → Stripe",
+          "action": "按已锁定订单创建或复用支付尝试，保留支付环境和账号归属；页面打开托管结算。",
+          "state": "本地价格与锁定支付报价分别保存。",
+          "evidence": "核对订单和实际支付金额。"
+        },
+        {
+          "title": "接收签名事件",
+          "actor": "Stripe → Control",
+          "action": "保留原始请求体验证签名，按账号、环境、对象和外部事件 ID 校验并去重。",
+          "state": "退款、争议与订阅事件分发到各自服务。",
+          "evidence": "事件处理结果和支付状态可追踪。"
+        },
+        {
+          "title": "后台查询与恢复",
+          "actor": "Control",
+          "action": "主动核验和循环恢复覆盖浏览器离开 / 回调重试，成功后交付权益或流量钱包。",
+          "state": "失败、待核验与已支付不混淆。",
+          "evidence": "以服务端订单状态为准，再看交付结果。"
+        }
+      ],
+      "success": "服务端付款已确认，相关业务交付完成。",
+      "trap": "支付成功与 VPS / 会员 / 流量到账完成分开，不能用前端回跳推定全部成功。",
+      "failure": "核对签名、账号、test/live、订单关联、事件账本及恢复错误。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/payments/checkout.ts",
+          "line": 300
+        },
+        {
+          "path": "apps/control/src/modules/payments/webhook-body.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/payments/reconcile.ts",
+          "line": 1
+        }
+      ],
+      "api": "POST /api/payments/stripe/webhooks/:accountId；订单 checkout / read",
+      "next": "billing-cycle"
+    },
+    {
+      "id": "billing-cycle",
+      "group": "交易与交付",
+      "title": "自动续费与取消下期续费",
+      "where": "用户中心 → 会员 → 订阅计费",
+      "answer": "Stripe 计费订阅管理下一周期续费；它不是代理配置订阅。取消下期续费不等于立刻取消当前会员或退款。",
+      "impact": "续费权益变化后协调授权",
+      "steps": [
+        {
+          "title": "读取计费状态",
+          "actor": "Control ↔ Stripe",
+          "action": "用保存的账号、环境和会员关联定位计费订阅。",
+          "state": "网站展示来自服务端汇总。",
+          "evidence": "核对下期时间与取消标记。"
+        },
+        {
+          "title": "取消或恢复续费",
+          "actor": "用户 → Control → Stripe",
+          "action": "调用现有取消 / 恢复接口，保留 Stripe 与本地状态核验。",
+          "state": "当前会员有效期不因取消下期续费立即消失。",
+          "evidence": "确认服务端返回的计费订阅状态。"
+        },
+        {
+          "title": "处理周期付款",
+          "actor": "Stripe → Control",
+          "action": "续费事件和恢复循环确认支付、对应服务周期与权益，通知按配置发送。",
+          "state": "不会因代理月流量耗尽自动买加油包。",
+          "evidence": "付款、会员到期日和交付状态一致。"
+        }
+      ],
+      "success": "计费订阅与会员周期按实际确认结果更新。",
+      "trap": "自动续费、流量钱包扣量和下载客户端订阅是三套机制。",
+      "failure": "检查 Stripe 对象、账号 / 环境、事件与服务周期归属。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/payments/subscriptions/service.ts",
+          "line": 611
+        },
+        {
+          "path": "apps/control/src/modules/payments/subscriptions/service.ts",
+          "line": 671
+        }
+      ],
+      "api": "POST /api/account/memberships/:id/subscription/cancel 或 resume",
+      "next": "refund"
+    },
+    {
+      "id": "refund",
+      "group": "交易与交付",
+      "title": "退款申请、审核与结果",
+      "where": "用户会员 → 退款；Dashboard → 退款",
+      "answer": "退款有资格检查、申请、管理审核、Stripe 结果和本地恢复阶段；点击批准不等于款项已完成退还。",
+      "impact": "确认退款后的权益调整需协调",
+      "steps": [
+        {
+          "title": "提交申请并校验",
+          "actor": "用户 → Control",
+          "action": "核对会员与初始订单、使用和付款条件，保存退款请求。",
+          "state": "手动 / 活动权益不能被伪装成有可退付款的订单。",
+          "evidence": "检查申请状态与拒绝原因。"
+        },
+        {
+          "title": "管理员审核",
+          "actor": "管理员 → Control",
+          "action": "读取申请和证据，批准或拒绝；获准执行由服务端调用支付适配。",
+          "state": "保存审核人、状态与错误。",
+          "evidence": "审核完成与支付平台退款完成分开。"
+        },
+        {
+          "title": "确认与恢复",
+          "actor": "Stripe / Control",
+          "action": "处理支付平台退款结果及回调，幂等落实本地退款与权益状态。",
+          "state": "未知结果先核对，不反复发起退款。",
+          "evidence": "外部退款记录和本地结果一致。"
+        }
+      ],
+      "success": "外部退款及本地权益处理均明确。",
+      "trap": "关闭异常、取消会员或取消续费都不是退款完成。",
+      "failure": "检查资格错误、支付关联、审核状态、外部退款 ID 与回调。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/payments/refunds/service.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/routes/refunds.ts",
+          "line": 4
+        }
+      ],
+      "api": "会员 refund；管理 approve / reject",
+      "next": "admin-order"
+    },
+    {
+      "id": "admin-order",
+      "group": "交易与交付",
+      "title": "订单异常与人工恢复",
+      "where": "Dashboard → 订单详情",
+      "answer": "管理侧可查支付、云操作和交付时间线，处理异常并按条件恢复任务。关闭一条异常记录不会改写真实付款或服务器状态。",
+      "impact": "恢复交付可能执行云或节点操作",
+      "steps": [
+        {
+          "title": "读取完整上下文",
+          "actor": "管理员 → Control",
+          "action": "查看订单、支付尝试、会员、交付任务、云资源和异常发生次数。",
+          "state": "陈旧页面不能覆盖新异常。",
+          "evidence": "定位具体失败阶段及最近状态。"
+        },
+        {
+          "title": "选择恢复方式",
+          "actor": "管理员 → Control",
+          "action": "依据现有状态执行 resume / redeploy 等受约束恢复；不允许绕过身份与已完成状态。",
+          "state": "动作记录与任务恢复分开。",
+          "evidence": "重试对象是原任务还是明确重建路径已核对。"
+        },
+        {
+          "title": "核验结果与证据",
+          "actor": "Control",
+          "action": "跟踪任务直到当前结果明确；支付争议可读取证据导出资料，但不会自动替管理员对外提交。",
+          "state": "异常 resolved 不代表基础故障已消失。",
+          "evidence": "云资源、节点与会员状态和时间线一致。"
+        }
+      ],
+      "success": "异常处置有记录，实际交付结果确认。",
+      "trap": "不要把“异常已关闭”看成“已交付成功”。",
+      "failure": "先读服务端冲突与现有资源，不以重复下单修复未知采购结果。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/orders/admin/service.ts",
+          "line": 56
+        },
+        {
+          "path": "apps/control/src/routes/admin-orders.ts",
+          "line": 4
+        },
+        {
+          "path": "apps/control/src/modules/orders/admin/dispute-evidence.ts",
+          "line": 1
+        }
+      ],
+      "api": "GET /api/orders/:id；POST resume；异常 resolve；dispute-evidence",
+      "next": "dedicated-order"
     },
     {
       "id": "billing",
@@ -838,15 +1326,11 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/usage/handlers.ts",
-          "line": 8
+          "line": 35
         },
         {
           "path": "apps/control/src/modules/usage/store.ts",
-          "line": 45
-        },
-        {
-          "path": "apps/control/src/modules/memberships/quota.ts",
-          "line": 5
+          "line": 46
         },
         {
           "path": "apps/control/src/modules/usage/billing.ts",
@@ -892,15 +1376,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/usage/store.ts",
-          "line": 67
-        },
-        {
-          "path": "docs/agent-communication.md",
-          "line": 1
+          "line": 64
         },
         {
           "path": "apps/node-agent/src/usage/collection.ts",
-          "line": 93
+          "line": 48
+        },
+        {
+          "path": "apps/node-agent/src/usage/storage.ts",
+          "line": 5
         }
       ],
       "api": "agent:usage:report；GET /api/nodes/:id/usage",
@@ -909,52 +1393,52 @@ window.CONTROL_GUIDE = {
     {
       "id": "quota",
       "group": "用量与额度",
-      "title": "月额度耗尽后会怎样",
+      "title": "月额度与共享余额如何扣量",
       "where": "会员状态 / 用量",
-      "answer": "当前代码实现额度软暂停：Control 定期检查计费月用量，达到额度后标记会员，再通过配置协调撤销授权。它不是 Xray 实时硬限额。",
+      "answer": "先用每份会员自己的 UTC 月额度，超额再扣账户共享流量钱包。只有月额度与共享余额都耗尽才软暂停；不限流量会员继续计量但跳过额度暂停。",
       "impact": "超额后异步撤销受管代理用户",
       "steps": [
         {
-          "title": "检查计费总量",
-          "actor": "Control",
-          "action": "有效会员的额度检查受约 15 秒节流，月份以 UTC 计算；读取该会员当月计费总量。",
-          "state": "已耗尽月份保存在会员记录中。",
-          "evidence": "检查计费口径、会员额度与月份。"
+          "title": "先结算所有会员",
+          "actor": "Control → MongoDB",
+          "action": "按会员、月份累计超额减去已结算进度扣共享余额；先结算账户全部会员，再读取共享余额作授权判断。",
+          "state": "迟到用量按原月份结算；未知用量不冒充已计量。",
+          "evidence": "对照原始用量、计费用量、会员月额度与钱包流水。"
         },
         {
-          "title": "标记并撤销授权",
+          "title": "不足时软暂停",
           "actor": "Control → Agent → Xray",
-          "action": "达到额度后状态变 quota-exhausted；协调器阻断授权，等待各目标应用。",
-          "state": "服务状态先 pausing，确认撤销后才 paused。",
-          "evidence": "目标节点应用结果均确认且无错误。"
+          "action": "有限额度会员在月额度耗尽且共享余额为零时标记 quota-exhausted，再撤销其受管代理授权。",
+          "state": "15 秒检查节流叠加采样、投影和下发延迟；pausing 与 paused 分开。",
+          "evidence": "节点目标确认后才算撤权已应用。"
         },
         {
-          "title": "新月重新协调",
+          "title": "到账或新月恢复",
           "actor": "Control",
-          "action": "新 UTC 月份清除旧耗尽标记，再恢复符合其他条件的会员授权。",
-          "state": "恢复同样需要节点应用，不是时钟一到立即恢复。",
-          "evidence": "有效期、账户、套餐和节点交付均满足要求。"
+          "action": "流量包到账后的协调轮次可清除耗尽标记；UTC 新月恢复月额度。到期、取消、账户停用和套餐关闭仍阻止服务。",
+          "state": "钱包跨月保留；加流量不延长会员有效期。",
+          "evidence": "有效会员目标重新应用，客户端刷新订阅可见新余额。"
         }
       ],
-      "success": "额度状态与当月计费总量一致，暂停 / 恢复的目标配置已确认。",
-      "trap": "采样、封包、入账、检查和节点应用都有延迟，离线节点也可能继续接受旧授权；不能承诺精确到字节的即时断流。",
+      "success": "月额度、共享余额和结算进度一致；暂停或恢复目标已应用。",
+      "trap": "不会因为用量耗尽自动向 Stripe 扣款买流量包。钱包余额、自动续费服务周期、Xray 断流是三种机制。",
       "failure": "检查月份、汇总积压和目标配置状态；paused 与 pausing 必须区分。",
       "sources": [
         {
           "path": "apps/control/src/modules/memberships/quota.ts",
-          "line": 5
+          "line": 16
+        },
+        {
+          "path": "apps/control/src/modules/traffic/accounting.ts",
+          "line": 18
         },
         {
           "path": "apps/control/src/modules/memberships/eligibility.ts",
-          "line": 6
-        },
-        {
-          "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "line": 4
         }
       ],
       "api": "用量汇总 → 额度检查 → 会员授权协调",
-      "next": "billing"
+      "next": "traffic-pack"
     },
     {
       "id": "takeover",
@@ -991,16 +1475,166 @@ window.CONTROL_GUIDE = {
       "failure": "409 时核对旧身份、120 秒条件、待投影和退役列表，不要反复强制提交。",
       "sources": [
         {
-          "path": "apps/control/src/modules/usage/handlers.ts",
-          "line": 17
+          "path": "apps/control/src/modules/usage/store.ts",
+          "line": 203
         },
         {
-          "path": "apps/control/src/modules/usage/store.ts",
-          "line": 198
+          "path": "apps/control/src/modules/usage/handlers.ts",
+          "line": 21
         }
       ],
       "api": "POST /api/nodes/:id/usage/takeover",
       "next": "usage"
+    },
+    {
+      "id": "traffic-pack",
+      "group": "用量与额度",
+      "title": "购买与消费共享流量包",
+      "where": "Dashboard → 流量包设置；用户 → 已购流量包",
+      "answer": "流量包复用订单和 Stripe 核验，只给账户共享钱包充值，不创建会员、节点或 VPS。钱包跨月保留，多份会员共享同一余额。",
+      "impact": "到账后可间接恢复有效会员授权",
+      "steps": [
+        {
+          "title": "设置销售规则",
+          "actor": "管理员 → Control",
+          "action": "维护销售开关、每份 GB、金额、份数范围与 Stripe 产品；服务端再次检查。",
+          "state": "销售设置与现有余额分开。",
+          "evidence": "有效产品已绑定、销售状态正确。"
+        },
+        {
+          "title": "支付确认后幂等到账",
+          "actor": "Control → MongoDB",
+          "action": "先结算已知超额再按订单 ID 充值；余额、版本与待办原子保存，流水失败继续同一待办。",
+          "state": "订单 ID 防重复入账；历史不足不形成新购流量必须补偿的债务。",
+          "evidence": "订单 paid / 钱包到账 / 流水分别确认。"
+        },
+        {
+          "title": "按超额结算与恢复",
+          "actor": "Control",
+          "action": "每会员先用月额度，超额按累计进度扣共享余额；有效但额度耗尽会员在到账后重新协调。",
+          "state": "加流量不续期会员；多卡余量不可相加。",
+          "evidence": "钱包余额、流水、会员目标及客户端订阅一致。"
+        }
+      ],
+      "success": "钱包已到账，消费进度可恢复，相关有效会员目标确认。",
+      "trap": "不是月额度耗尽自动扣钱买包；未上报用量仍可能造成扣量延迟。",
+      "failure": "检查销售产品、支付关联、钱包待办、累计结算进度与用量投影。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/traffic/store.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/traffic/accounting.ts",
+          "line": 18
+        },
+        {
+          "path": "apps/control/src/modules/orders/recovery.ts",
+          "line": 1
+        }
+      ],
+      "api": "traffic-settings；POST /api/account/traffic/orders；GET /api/account/traffic",
+      "next": "quota"
+    },
+    {
+      "id": "online-ips",
+      "group": "用量与额度",
+      "title": "在线设备统计",
+      "where": "Dashboard → 在线设备",
+      "answer": "按套餐模板汇总所有购买者并对 IP 去重；限制策略却按每份会员单独分配名额。IP 数只是设备估算。",
+      "impact": "只读观测，不直接封禁",
+      "steps": [
+        {
+          "title": "采集全量来源 IP",
+          "actor": "Agent → Xray → Control",
+          "action": "每 30 秒采集；[] 是确认空，null 是失败；断线不积压旧快照。",
+          "state": "通过独立 online-ips 事件报告。",
+          "evidence": "检查采样新鲜度和覆盖节点。"
+        },
+        {
+          "title": "写入 Redis 并判断覆盖",
+          "actor": "Control → Redis",
+          "action": "原子处理代际、序号、内容；数据清理 300 秒，超过 90 秒不参与当前统计。",
+          "state": "完整为准确数，部分覆盖至少 N，无覆盖未知。",
+          "evidence": "未知不填零，过期不等于用户退出。"
+        },
+        {
+          "title": "按套餐展示",
+          "actor": "Web → Control",
+          "action": "页面聚合模板范围，详情展示 IP、节点及采样时间；节点筛选不改变全局计数口径。",
+          "state": "物理设备同出口可能合并。",
+          "evidence": "对照覆盖说明与最新时间。"
+        }
+      ],
+      "success": "数字、覆盖和时间均可解释，失败未冒充当前数据。",
+      "trap": "统计页总量不是每位会员共用的一份上限。",
+      "failure": "沿节点采样、Socket、Redis 与成员归属映射排查。",
+      "sources": [
+        {
+          "path": "apps/node-agent/src/online-ips/collection.ts",
+          "line": 19
+        },
+        {
+          "path": "apps/control/src/modules/online-ips/store.ts",
+          "line": 52
+        },
+        {
+          "path": "apps/control/src/modules/online-ips/handlers.ts",
+          "line": 1
+        }
+      ],
+      "api": "GET /api/online-ips；agent:online-ips:report",
+      "next": "ip-limits"
+    },
+    {
+      "id": "ip-limits",
+      "group": "用量与额度",
+      "title": "同时在线 IP 上限",
+      "where": "套餐 → IP 上限；独立 IP 限制流程页",
+      "answer": "每份会员保留先占名额的 IP，超额候选宽限 60 秒；只有完整新观测覆盖宽限终点才决定阻断，再经节点配置确认。",
+      "impact": "按用户与来源 IP 匹配路由到黑洞",
+      "steps": [
+        {
+          "title": "完整观测下分配名额",
+          "actor": "Control",
+          "action": "按每会员跨节点 / 协议合并；优先保留允许 IP，再让仍在线候选补位。",
+          "state": "观测不完整保留原决定，不新增封禁或释放名额。",
+          "evidence": "查看上限与覆盖，不从 Redis 清理推断离线。"
+        },
+        {
+          "title": "先保存决定再发配置",
+          "actor": "Control → MongoDB",
+          "action": "保存允许、宽限、阻断与版本；只发布持久决定，规则使用 email AND source IP。",
+          "state": "旧 Agent 缺少 ip-limits-v1 时保持错误。",
+          "evidence": "检查策略目标 revision。"
+        },
+        {
+          "title": "动态应用与撤销",
+          "actor": "Agent → Xray",
+          "action": "纯路由差异使用固定官方 CLI，必要的旧配置迁移可重启；失败恢复旧配置。",
+          "state": "被阻断 IP 消失不自行解封，不保证终止存量长连接。",
+          "evidence": "健康 ACK 与目标版本匹配后才确认。"
+        }
+      ],
+      "success": "持久决定与节点目标确认一致。",
+      "trap": "不是第 60 秒精确断流，也不是按硬件设备身份限制。",
+      "failure": "检查观测覆盖、宽限采样、能力、配置与确认；打开独立 IP 流程查看案例。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/ip-limits/policy.ts",
+          "line": 4
+        },
+        {
+          "path": "apps/control/src/modules/ip-limits/reconcile.ts",
+          "line": 34
+        },
+        {
+          "path": "apps/node-agent/src/xray/routing.ts",
+          "line": 1
+        }
+      ],
+      "api": "套餐 maxOnlineIps → IpLimitReconciler → 完整配置协调",
+      "next": "revision"
     },
     {
       "id": "subscription",
@@ -1038,11 +1672,15 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/subscriptions/handlers.ts",
-          "line": 1
+          "line": 47
         },
         {
           "path": "apps/control/src/modules/subscriptions/endpoints.ts",
-          "line": 117
+          "line": 116
+        },
+        {
+          "path": "apps/control/src/modules/subscriptions/render.ts",
+          "line": 172
         }
       ],
       "api": "GET /sub/:token",
@@ -1084,7 +1722,7 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/account/handlers.ts",
-          "line": 125
+          "line": 353
         }
       ],
       "api": "POST /api/account/subscription-credentials/reset",
@@ -1126,11 +1764,11 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/account/handlers.ts",
-          "line": 156
+          "line": 376
         },
         {
           "path": "apps/control/src/modules/memberships/reconcile.ts",
-          "line": 24
+          "line": 148
         }
       ],
       "api": "POST /api/account/memberships/:id/connection-code/reset",
@@ -1161,7 +1799,7 @@ window.CONTROL_GUIDE = {
         {
           "title": "看配置与业务结果",
           "actor": "管理员",
-          "action": "对照 desired、attempted、applied，并检查会员交付、订阅入口和真实客户端。",
+          "action": "对照目标与生效 revision、会员目标、IP 规则与客户端入口。节点列表和总览指标按各自页面刷新；失效、失败与未知分别展示。",
           "state": "当前页面通常每 5 秒刷新，不是实时事件流。",
           "evidence": "目标配置匹配且客户端实际可连接。"
         }
@@ -1179,8 +1817,8 @@ window.CONTROL_GUIDE = {
           "line": 1
         },
         {
-          "path": "docs/agent-communication.md",
-          "line": 11
+          "path": "apps/control/src/modules/agents/socket.server.ts",
+          "line": 44
         }
       ],
       "api": "GET 节点列表 / 详情；页面轮询",
@@ -1222,7 +1860,7 @@ window.CONTROL_GUIDE = {
       "sources": [
         {
           "path": "apps/control/src/modules/optimization/handlers.ts",
-          "line": 29
+          "line": 60
         }
       ],
       "api": "先生成优化计划，再提交 planToken 执行",
@@ -1233,41 +1871,387 @@ window.CONTROL_GUIDE = {
       "group": "观测与维护",
       "title": "删除节点",
       "where": "节点管理 → 删除",
-      "answer": "删除只移除 Control 中的节点记录，不会登录服务器卸载 Agent、Xray 或清理远程配置。",
+      "answer": "删除节点写入永久移除标记，并从活动清单与 Agent 鉴权排除、断开本机活动连接和清理本地证书任务记录。远程 Agent、Xray、文件、DNS 及云实例不会因此自动卸载或销毁。",
       "impact": "远程服务保留；不等于停服",
       "steps": [
         {
-          "title": "先处理归属与服务",
+          "title": "先移出节点池",
           "actor": "管理员",
-          "action": "检查节点池、会员与实际业务，安排迁移或撤销并确认应用；单纯删除记录不能替代远端停用。",
-          "state": "业务迁移与远程清理是独立操作。",
-          "evidence": "确认仍需运行的用户已迁移。"
+          "action": "检查业务迁移与撤销；节点还在池内、部署中或优化中时，删除会被拒绝。",
+          "state": "池移除与远端授权撤销需要分别确认。",
+          "evidence": "先检查 NODE_IN_POOL / DEPLOYMENT_BUSY / CONFIG_BUSY。"
         },
         {
-          "title": "删除 Control 记录",
-          "actor": "管理员 → Control",
-          "action": "服务端拒绝正在部署的节点删除；删除管理记录。",
-          "state": "节点不再由原记录正常管理。",
-          "evidence": "列表中记录移除。"
+          "title": "保存永久移除标记",
+          "actor": "Control → MongoDB",
+          "action": "保留不含凭据的移除记录和原节点名，从活动清单、管理写入与 Agent 鉴权排除。",
+          "state": "用量账本、会员归属、共享 SSH 密钥与远程服务保留。",
+          "evidence": "活动列表消失，移除结果明确。"
         },
         {
-          "title": "另行管理远端",
-          "actor": "管理员",
-          "action": "如需卸载，应另行检查服务器并执行明确的卸载操作；本说明站不会执行。",
-          "state": "远程容器、文件与端口不会因记录消失自动清理。",
-          "evidence": "通过服务器实际检查确认是否仍有服务。"
+          "title": "完成本地清理",
+          "actor": "Control",
+          "action": "断开活动 Agent 连接并清理本地证书记录；失败可通过重复删除或后台任务继续。",
+          "state": "不执行远程 SSH 卸载，不调用云销毁或 DNS 删除。",
+          "evidence": "本地清理完成；是否停服或卸载另行从服务器确认。"
         }
       ],
       "success": "Control 记录移除；是否停服或卸载必须由另外的远端检查确认。",
-      "trap": "从 Dashboard 消失不代表服务器上的代理停止运行。",
-      "failure": "先处理部署忙等冲突；删除前保证不会失去需要的管理和撤销路径。",
+      "trap": "管理记录移除不会替你停止或销毁服务器上的代理；永久标记也不代表远端已经确认撤权。",
+      "failure": "先排除节点池 / 活跃任务引用；本地清理失败重复请求可恢复，但不能据此重复删除远程服务。",
       "sources": [
         {
-          "path": "apps/control/src/modules/nodes/handlers.ts",
-          "line": 190
+          "path": "apps/control/src/modules/nodes/removal.ts",
+          "line": 21
+        },
+        {
+          "path": "apps/control/src/modules/nodes/store.ts",
+          "line": 306
         }
       ],
       "api": "DELETE /api/nodes/:id",
+      "next": "status"
+    },
+    {
+      "id": "cloud",
+      "group": "观测与维护",
+      "title": "云账户、资源与钱包观测",
+      "where": "Dashboard → 腾讯云资源 / 钱包",
+      "answer": "云目录、资源查询和成本 / 钱包观测服务于管理与销售，不是已自动部署的证据；腾讯云采购与 Oracle 节点流量观测有不同适配。",
+      "impact": "读取资源不改 Xray",
+      "steps": [
+        {
+          "title": "读取配置账户",
+          "actor": "Control",
+          "action": "按配置创建云账户适配，展示可用资源范围；管理接口不暴露云密钥。",
+          "state": "云账户与 SSH / Agent 身份分开。",
+          "evidence": "确认选择的云账号与区域。"
+        },
+        {
+          "title": "同步目录与实例",
+          "actor": "Control → 云 API",
+          "action": "读取产品、区域、规格、镜像与实例等观测，保留查询错误与新鲜度。",
+          "state": "读操作不意味着已付款或已安装。",
+          "evidence": "查看来源账号、时间与错误。"
+        },
+        {
+          "title": "用于销售或诊断",
+          "actor": "管理员 / Control",
+          "action": "独享套餐模板引用经校验的资源；采购交付另走持久任务。",
+          "state": "可售目录与实际节点运行状态分开。",
+          "evidence": "使用订单时间线和节点健康作后续确认。"
+        }
+      ],
+      "success": "资源来源与新鲜度明确，必要的采购 / 部署链路另有确认。",
+      "trap": "显示一台云主机不等于它已经被 Aurelix 管理。",
+      "failure": "检查账号、区域、库存、镜像、目录时效与供应商响应。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/tencent-cloud/handlers.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/cloud-resources/purchase-catalog.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/nodes/oracle-cloud-traffic.ts",
+          "line": 1
+        }
+      ],
+      "api": "腾讯云资源 / 目录 / 钱包；commerce cloud-options",
+      "next": "dedicated-order"
+    },
+    {
+      "id": "cloud-traffic",
+      "group": "观测与维护",
+      "title": "云厂商流量与代理用量",
+      "where": "节点详情 → 云流量",
+      "answer": "云厂商统计和 Agent 代理用户用量是两个口径，不能拿前者直接当会员计费总量。",
+      "impact": "只读供应商统计",
+      "steps": [
+        {
+          "title": "定位云资源归属",
+          "actor": "Control",
+          "action": "按节点绑定选择对应供应商与账户适配。",
+          "state": "没有匹配来源时不可用。",
+          "evidence": "确认节点与资源标识一致。"
+        },
+        {
+          "title": "读取并缓存观测",
+          "actor": "Control → 腾讯云 / Oracle",
+          "action": "适配器读取供应商统计，保留周期、单位与获取时间。",
+          "state": "错误或缺失不填零。",
+          "evidence": "检查供应商时间范围和可用性。"
+        },
+        {
+          "title": "对照不同口径",
+          "actor": "管理员",
+          "action": "云口径覆盖主机资源，会员账本来自 Xray 用户采样及 Control 计价。",
+          "state": "不把云差值直接扣用户余额。",
+          "evidence": "按需要的诊断口径选择数据。"
+        }
+      ],
+      "success": "可区分云统计与会员用量，各自来源明确。",
+      "trap": "云流量不等于每位代理用户的流量。",
+      "failure": "先核对资源映射、供应商权限、周期和单位。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/nodes/cloud-traffic.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/nodes/oracle-cloud-traffic.ts",
+          "line": 1
+        }
+      ],
+      "api": "节点云流量查询",
+      "next": "usage"
+    },
+    {
+      "id": "host-metrics",
+      "group": "观测与维护",
+      "title": "Control 宿主机指标",
+      "where": "Dashboard → 总览 / 系统指标",
+      "answer": "系统指标读取 Control 所在宿主环境；它不是远程节点 Agent 指标，也不是云厂商账单。",
+      "impact": "只读宿主指标",
+      "steps": [
+        {
+          "title": "采集本机数据",
+          "actor": "Control",
+          "action": "HostMetricsCollector 读取可用系统信息。",
+          "state": "受部署与容器可见范围影响。",
+          "evidence": "确认数据来源是 Control 主机。"
+        },
+        {
+          "title": "管理接口返回",
+          "actor": "Control → Dashboard",
+          "action": "管理接口返回指标、可用状态与采样信息。",
+          "state": "未知指标保持未知。",
+          "evidence": "检查新鲜度与失败状态。"
+        },
+        {
+          "title": "分开解释三类数据",
+          "actor": "管理员",
+          "action": "Control 宿主、Agent 节点和云供应商统计有不同来源。",
+          "state": "不直接从本机 CPU 推导所有节点健康。",
+          "evidence": "使用对应节点详情定位远程问题。"
+        }
+      ],
+      "success": "本机与远程数据来源不会混淆。",
+      "trap": "Control 宿主正常不等于全部代理节点正常。",
+      "failure": "查看采集权限、容器限制与接口错误。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/system/host-metrics.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/system/handlers.ts",
+          "line": 1
+        }
+      ],
+      "api": "GET /api/system/host-metrics",
+      "next": "status"
+    },
+    {
+      "id": "registration",
+      "group": "平台与服务",
+      "title": "注册验证与第三方登录",
+      "where": "门户 → 注册 / 登录；Dashboard → 用户统计",
+      "answer": "账户由 Control 管理；邮件验证码、Turnstile 与 Google / GitHub OAuth 按配置启用，成功登录建立网站会话，不自动授予代理会员。",
+      "impact": "登录不直接修改 Xray",
+      "steps": [
+        {
+          "title": "获取可用入口",
+          "actor": "Web → Control",
+          "action": "读取注册 / OAuth 可用配置，不把未配置服务显示为可用能力。",
+          "state": "配置启用不等于真实投递已验收。",
+          "evidence": "确认界面与配置状态。"
+        },
+        {
+          "title": "服务端验证与回调",
+          "actor": "Control ↔ 验证服务",
+          "action": "核验验证码、挑战或 OAuth 状态和回调，创建 / 定位账户并建立会话。",
+          "state": "网站会话、订阅 token 和代理码独立。",
+          "evidence": "登录账户身份正确。"
+        },
+        {
+          "title": "统计与开通分开",
+          "actor": "Control",
+          "action": "记录注册与获客统计；会员仍通过订单、手动开通或活动产生。",
+          "state": "注册成功不等于存在可用代理入口。",
+          "evidence": "在用户详情检查会员与交付。"
+        }
+      ],
+      "success": "账户认证成功；如需代理服务，再确认有效权益。",
+      "trap": "OAuth 接入存在于源码不等于某环境已配置 client secret。",
+      "failure": "按配置、挑战 / 邮件、OAuth 状态、Cookie 与账户错误定位。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/account/registration-verification.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/account/google-oauth.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/account/github-oauth.ts",
+          "line": 1
+        }
+      ],
+      "api": "account/register/config；注册验证；Google / GitHub OAuth",
+      "next": "account"
+    },
+    {
+      "id": "security",
+      "group": "平台与服务",
+      "title": "Turnstile 与安全设置",
+      "where": "Dashboard → Cloudflare / Turnstile",
+      "answer": "Control 管理验证场景与配置状态，Web 按场景获取挑战；它不能被当作节点代理认证。",
+      "impact": "不改 Xray",
+      "steps": [
+        {
+          "title": "读取场景配置",
+          "actor": "管理员 → Control",
+          "action": "检查注册、活动等场景的验证设置与配置状态。",
+          "state": "控制面与客户端挑战参数分开。",
+          "evidence": "启用状态与预期场景一致。"
+        },
+        {
+          "title": "服务端核验",
+          "actor": "Control → Cloudflare",
+          "action": "敏感网站操作按策略检查挑战结果和请求条件。",
+          "state": "浏览器仅提交 token，不能自行决定通过。",
+          "evidence": "通过或拒绝由服务端明确返回。"
+        },
+        {
+          "title": "确认网站行为",
+          "actor": "管理员",
+          "action": "检查实际网站流程是否按配置要求验证。",
+          "state": "与 Agent token / 代理连接码无关。",
+          "evidence": "配置可读与真实挑战验收分开。"
+        }
+      ],
+      "success": "目标场景按实际配置校验。",
+      "trap": "网站人机验证不会封禁 Xray 来源 IP。",
+      "failure": "查配置、场景、挑战过期及供应商错误。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/cloudflare-security/service.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/cloudflare-security/handlers.ts",
+          "line": 1
+        }
+      ],
+      "api": "cloudflare-security 管理与网站验证",
+      "next": "registration"
+    },
+    {
+      "id": "support",
+      "group": "平台与服务",
+      "title": "客服、Telegram 与附件",
+      "where": "用户中心 → 客服；Telegram 管理群",
+      "answer": "用户消息经 Control 持久化并与 Telegram topic 同步。Web 当前使用 EventSource / SSE 接收实时通知；后端还提供 /support Socket，均使用网站会话，与 Agent 六事件分开。",
+      "impact": "客服链路不操作 Xray",
+      "steps": [
+        {
+          "title": "创建会话与发消息",
+          "actor": "用户 → Control → MongoDB",
+          "action": "按账户归属、服务时段和消息规则保存会话、消息与发送状态。",
+          "state": "持久消息不是只存在 Socket 的临时通知。",
+          "evidence": "会话历史与发送结果可查。"
+        },
+        {
+          "title": "双向同步与通知",
+          "actor": "Control ↔ Telegram",
+          "action": "发送到受管 topic；轮询接收 Telegram 回复，再通知对应网站会话。",
+          "state": "网站客户端使用 /api/account/support/events；后端另有 /support Socket 能力，不冒充前端已使用。",
+          "evidence": "对话双方状态与通知一致。"
+        },
+        {
+          "title": "受控访问附件",
+          "actor": "Control → OSS",
+          "action": "附件上传由 Control 校验并写入 OSS，再保存元数据；下载核验所有权后签发 300 秒读取链接。",
+          "state": "对象存储与 Mongo 元数据职责分开。",
+          "evidence": "合法用户可读，其他账户无权访问。"
+        }
+      ],
+      "success": "消息持久结果明确，通知与附件访问正常。",
+      "trap": "Socket 通知成功不等于 Telegram 已送达；服务配置存在不等于线上 bot 可用。",
+      "failure": "查服务时段、同步状态、轮询配置、附件归属与对象存储。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/support/service.ts",
+          "line": 160
+        },
+        {
+          "path": "apps/control/src/modules/support/realtime.ts",
+          "line": 29
+        },
+        {
+          "path": "apps/control/src/modules/support/poller.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/web/src/features/support/support.client.ts",
+          "line": 129
+        }
+      ],
+      "api": "客服 HTTP + EventSource/SSE；后端 /support Socket；Telegram 轮询 / 可配置 Webhook",
+      "next": "help"
+    },
+    {
+      "id": "help",
+      "group": "平台与服务",
+      "title": "帮助文档与媒体",
+      "where": "Dashboard → 帮助文档；门户 → 帮助",
+      "answer": "帮助文章由 Control 持久化，公开接口只交付已发布内容；媒体可通过 R2 签名上传。",
+      "impact": "不改 Xray",
+      "steps": [
+        {
+          "title": "创建与编辑",
+          "actor": "管理员 → Control",
+          "action": "编辑文章及发布状态，保存受验证内容。",
+          "state": "草稿与公开投影分开。",
+          "evidence": "管理列表反映保存结果。"
+        },
+        {
+          "title": "上传媒体",
+          "actor": "Web ↔ R2 / Control",
+          "action": "Control 验证管理权限并签发媒体上传参数。",
+          "state": "上传与文章发布是两个步骤。",
+          "evidence": "文章引用的媒体可读取。"
+        },
+        {
+          "title": "发布与查看",
+          "actor": "Control → 门户",
+          "action": "公开接口仅返回可发布的内容，门户按语言和展示规则读取。",
+          "state": "seed 与 delete 是明确的管理动作。",
+          "evidence": "公开页面与当前发布内容一致。"
+        }
+      ],
+      "success": "已发布内容与媒体在门户可读。",
+      "trap": "草稿保存成功不等于所有用户已看到。",
+      "failure": "查发布状态、权限、媒体上传和公开读取。",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/help/handlers.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/help/store.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/routes/help.ts",
+          "line": 4
+        }
+      ],
+      "api": "help-articles CRUD / seed / media/presign；public/help-articles",
       "next": "status"
     }
   ]

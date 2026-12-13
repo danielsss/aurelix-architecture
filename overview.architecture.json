@@ -2,13 +2,13 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Aurelix 系统架构 · 2026-12-05",
+    "title": "Aurelix 总体架构 · 2026-12-14",
     "locale": "zh-CN",
-    "output": "index.html",
+    "output": "site/index.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/danielsss/aurelix.git",
-      "revision": "18bca30e67166a44ee7f5b59f6014a15d9093a0b"
+      "revision": "cf8c542796b145339f21585be5c0d6203395e0e2"
     }
   },
   "layout": {
@@ -18,385 +18,491 @@
     {
       "id": "web",
       "type": "frontend",
-      "label": "Web 门户 / 后台",
-      "sublabel": "账户、购买、客服、管理",
+      "label": "Web 门户与 Dashboard",
+      "sublabel": "Vue 3 · 用户与管理员界面",
       "sources": [
         {
-          "path": "apps/web/src/main.ts",
-          "line": 1,
-          "end_line": 8
-        }
-      ],
-      "drilldowns": [
-        {
-          "label": "全部 API 文档",
-          "href": "api-reference.html"
+          "path": "apps/web/src/router.ts",
+          "line": 1
         },
         {
-          "label": "Control 功能链路",
-          "href": "control-functions.html"
+          "path": "apps/web/src/layouts/AdminLayout.vue",
+          "line": 39
         }
       ],
+      "href": "control-functions.html?from=index.html",
       "pos": [
-        520,
-        60
+        40,
+        360
+      ],
+      "size": [
+        160,
+        76
       ]
     },
     {
       "id": "control",
       "type": "backend",
-      "label": "Control",
-      "sublabel": "鉴权、商业规则、期望状态",
+      "label": "Control 控制面",
+      "sublabel": "Fastify 模块化单体 · 操作详解",
       "sources": [
         {
           "path": "apps/control/src/app.ts",
-          "line": 362,
-          "end_line": 364
+          "line": 309,
+          "end_line": 383
         },
         {
           "path": "apps/control/src/app.ts",
-          "line": 443,
-          "end_line": 458
+          "line": 473,
+          "end_line": 541
         },
         {
-          "path": "apps/control/src/modules/agents/socket.server.ts",
-          "line": 37,
-          "end_line": 56
+          "path": "apps/control/src/app.ts",
+          "line": 566,
+          "end_line": 623
         }
       ],
-      "drilldowns": [
-        {
-          "label": "全部 API 与字段",
-          "href": "api-reference.html"
-        },
-        {
-          "label": "配置应用时序",
-          "href": "control-config-sequence.html"
-        },
-        {
-          "label": "订单支付与交付",
-          "href": "commerce-architecture.html"
-        },
-        {
-          "label": "IP 限制链路",
-          "href": "ip-limits.html"
-        }
-      ],
+      "href": "control-functions.html?from=index.html",
+      "explanation": "账户、订单、Stripe 支付、履约、会员、流量钱包、IP 限制、节点、证书、客服与帮助均在 Control 进程内按模块协作；后台循环不是独立部署的 Worker 服务。",
       "pos": [
-        520,
-        220
+        380,
+        360
+      ],
+      "size": [
+        180,
+        80
       ]
     },
     {
       "id": "mongo",
       "type": "database",
       "label": "MongoDB",
-      "sublabel": "配置、账本、交付检查点",
+      "sublabel": "业务账本 / 任务 / 期望配置",
       "sources": [
         {
-          "path": "apps/control/src/core/mongodb.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/modules/nodes/store.ts",
+          "line": 335
         },
         {
-          "path": "apps/control/src/modules/fulfillment/store.ts",
-          "line": 40,
-          "end_line": 53
+          "path": "apps/control/src/modules/orders/initialize.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/traffic/store.ts",
+          "line": 1
         }
       ],
       "pos": [
+        380,
+        40
+      ],
+      "size": [
         180,
-        60
+        76
       ]
     },
     {
       "id": "redis",
       "type": "database",
       "label": "Redis",
-      "sublabel": "会话、在线 IP 快照",
+      "sublabel": "会话 / 验证 / 在线 IP 快照",
       "sources": [
         {
-          "path": "apps/control/src/core/redis.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/modules/account/session.ts",
+          "line": 1
         },
         {
           "path": "apps/control/src/modules/online-ips/store.ts",
-          "line": 37,
-          "end_line": 48
+          "line": 16,
+          "end_line": 64
+        },
+        {
+          "path": "apps/control/src/modules/account/registration-verification.ts",
+          "line": 1
         }
       ],
       "pos": [
+        690,
+        40
+      ],
+      "size": [
         180,
-        220
+        76
       ]
     },
     {
       "id": "stripe",
-      "type": "cloud",
+      "type": "external",
       "label": "Stripe",
-      "sublabel": "报价、Checkout、验签",
+      "sublabel": "Checkout / 订阅 / 退款 / 争议",
       "sources": [
         {
-          "path": "apps/control/src/core/stripe.ts",
-          "line": 8,
-          "end_line": 25
+          "path": "apps/control/src/modules/payments/checkout.ts",
+          "line": 300,
+          "end_line": 336
         },
         {
-          "path": "apps/control/src/modules/payments/checkout.ts",
-          "line": 282,
-          "end_line": 311
+          "path": "apps/control/src/modules/payments/stripe.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/payments/subscriptions/service.ts",
+          "line": 611
         }
       ],
-      "href": "commerce-architecture.html",
+      "href": "control-functions.html#payment",
       "pos": [
+        1010,
+        360
+      ],
+      "size": [
         180,
-        510
+        76
       ]
     },
     {
       "id": "cloud",
       "type": "cloud",
-      "label": "腾讯云 Lighthouse",
-      "sublabel": "目录查询；独享已付款才采购",
+      "label": "云厂商 API",
+      "sublabel": "腾讯云采购 · 腾讯 / Oracle 观测",
       "sources": [
         {
-          "path": "apps/control/src/core/tencent-cloud.ts",
-          "line": 33,
-          "end_line": 47
+          "path": "apps/control/src/modules/cloud-resources/lighthouse-provisioner.ts",
+          "line": 105,
+          "end_line": 149
         },
         {
-          "path": "apps/control/src/modules/fulfillment/worker.ts",
-          "line": 123,
-          "end_line": 148
+          "path": "apps/control/src/modules/nodes/oracle-cloud-traffic.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/tencent-cloud/handlers.ts",
+          "line": 1
         }
       ],
-      "href": "commerce-architecture.html",
+      "href": "control-functions.html#dedicated-order",
       "pos": [
-        860,
-        220
+        1010,
+        40
+      ],
+      "size": [
+        180,
+        76
       ]
     },
     {
-      "id": "ssh",
-      "type": "security",
-      "label": "SSH 部署 / 维护",
-      "sublabel": "显式部署、升级、性能维护",
+      "id": "integrations",
+      "type": "external",
+      "label": "接入与通知服务",
+      "sublabel": "OAuth / DNS / 邮件 / 对象存储",
       "sources": [
         {
-          "path": "apps/control/src/modules/provisioning/deployment.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/app.ts",
+          "line": 317,
+          "end_line": 347
         },
         {
-          "path": "apps/control/src/modules/optimization/host.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/app.ts",
+          "line": 578,
+          "end_line": 620
+        },
+        {
+          "path": "apps/control/src/modules/certificates/handlers.ts",
+          "line": 1
+        }
+      ],
+      "href": "control-functions.html#support",
+      "explanation": "按可选集成合并展示：Google/GitHub 登录、Cloudflare Turnstile/DNS/R2、Resend、Telegram 与 OSS。各服务独立，启用条件由 Control 配置决定，不是代理数据路径。",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        210,
+        76
+      ]
+    },
+    {
+      "id": "host",
+      "type": "external",
+      "label": "VPS 与 Docker",
+      "sublabel": "SSH 检查 / 安装 / 更新",
+      "sources": [
+        {
+          "path": "apps/control/src/modules/provisioning/compose.ts",
+          "line": 43,
+          "end_line": 100
+        },
+        {
+          "path": "apps/control/src/modules/provisioning/deployment.ts",
+          "line": 1
+        },
+        {
+          "path": "apps/control/src/modules/agent-upgrades/queue.ts",
+          "line": 32,
+          "end_line": 63
         }
       ],
       "pos": [
-        860,
-        510
+        40,
+        650
+      ],
+      "size": [
+        180,
+        76
       ]
     },
     {
       "id": "agent",
       "type": "backend",
       "label": "Node Agent",
-      "sublabel": "主动连接、应用与独立采集",
+      "sublabel": "本地执行与观测 · 点击详图",
       "sources": [
         {
           "path": "apps/node-agent/src/main.ts",
-          "line": 118,
-          "end_line": 139
+          "line": 23,
+          "end_line": 73
         },
         {
-          "path": "apps/node-agent/src/reconcile/configuration.ts",
-          "line": 164,
-          "end_line": 228
+          "path": "apps/node-agent/src/main.ts",
+          "line": 148,
+          "end_line": 167
         }
       ],
-      "href": "agent-architecture.html",
+      "href": "agent-architecture.html?from=index.html",
       "pos": [
-        520,
-        510
+        380,
+        650
+      ],
+      "size": [
+        180,
+        76
       ]
     },
     {
       "id": "xray",
-      "type": "backend",
+      "type": "external",
       "label": "官方 Xray-core",
-      "sublabel": "独立容器；代理流量执行",
+      "sublabel": "独立容器 · 认证与代理转发",
       "sources": [
         {
           "path": "apps/control/src/modules/provisioning/compose.ts",
-          "line": 1,
-          "end_line": 8
+          "line": 82,
+          "end_line": 99
         },
         {
           "path": "apps/node-agent/src/main.ts",
           "line": 26,
-          "end_line": 50
+          "end_line": 67
         }
       ],
-      "href": "agent-architecture.html",
       "pos": [
-        520,
-        680
+        380,
+        900
+      ],
+      "size": [
+        180,
+        76
       ]
     },
     {
       "id": "client",
       "type": "external",
       "label": "代理客户端",
-      "sublabel": "VLESS / VMess / Trojan",
+      "sublabel": "下载订阅后连接目标节点",
       "sources": [
         {
-          "path": "packages/contracts/src/protocols.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/modules/subscriptions/handlers.ts",
+          "line": 1
         },
         {
-          "path": "apps/control/src/modules/subscriptions/endpoints.ts",
-          "line": 1,
-          "end_line": 8
+          "path": "apps/control/src/modules/subscriptions/render.ts",
+          "line": 1
         }
       ],
       "pos": [
-        860,
-        680
+        720,
+        900
+      ],
+      "size": [
+        170,
+        76
       ]
     },
     {
       "id": "internet",
       "type": "external",
       "label": "目标网络",
-      "sublabel": "数据面独立于中央数据库",
+      "sublabel": "Xray 根据路由转发",
       "sources": [
         {
           "path": "packages/contracts/src/index.ts",
-          "line": 273,
-          "end_line": 327
+          "line": 291,
+          "end_line": 295
         }
       ],
       "pos": [
-        520,
-        850
+        380,
+        1150
+      ],
+      "size": [
+        170,
+        76
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "每个受管节点 · Agent 与 Xray 独立容器",
+      "wraps": [
+        "host",
+        "agent",
+        "xray"
       ]
     }
   ],
   "connections": [
     {
-      "id": "web-control",
+      "id": "web-http",
       "from": "web",
       "to": "control",
-      "label": "HTTP / 客服实时",
-      "variant": "default"
+      "label": "HTTPS / API",
+      "variant": "emphasis"
     },
     {
-      "id": "control-mongo",
+      "id": "business-store",
       "from": "control",
       "to": "mongo",
-      "label": "读写",
+      "label": "持久化与读取",
       "variant": "default"
     },
     {
-      "id": "control-redis",
+      "id": "cache",
       "from": "control",
       "to": "redis",
-      "label": "会话 / 观测",
+      "label": "会话与观测",
       "variant": "default"
     },
     {
-      "id": "control-stripe",
+      "id": "checkout",
       "from": "control",
       "to": "stripe",
-      "label": "支付核验",
+      "label": "创建 / 核验支付",
       "variant": "default"
     },
     {
-      "id": "control-cloud",
+      "id": "webhook",
+      "from": "stripe",
+      "to": "control",
+      "label": "签名 Webhook",
+      "variant": "dashed"
+    },
+    {
+      "id": "provider",
       "from": "control",
       "to": "cloud",
-      "label": "查询 / 条件采购",
+      "label": "采购与资源查询",
       "variant": "default"
     },
     {
-      "id": "control-ssh",
+      "id": "optional",
       "from": "control",
-      "to": "ssh",
-      "label": "显式任务",
+      "to": "integrations",
+      "label": "按配置接入",
       "variant": "default"
     },
     {
-      "id": "ssh-agent",
-      "from": "ssh",
+      "id": "ssh",
+      "from": "control",
+      "to": "host",
+      "label": "显式 SSH 维护",
+      "variant": "default"
+    },
+    {
+      "id": "compose",
+      "from": "host",
       "to": "agent",
       "label": "Compose 部署",
       "variant": "default"
     },
     {
-      "id": "control-agent",
-      "from": "control",
-      "to": "agent",
-      "label": "配置 / 查询 + ACK",
-      "variant": "default"
-    },
-    {
-      "id": "agent-control",
+      "id": "connect",
       "from": "agent",
       "to": "control",
-      "label": "状态 / 用量 / IP",
+      "label": "主动建立 WSS / 上报",
       "variant": "dashed"
     },
     {
-      "id": "agent-xray",
+      "id": "command",
+      "from": "control",
+      "to": "agent",
+      "label": "配置 / 查询 / ACK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "runtime",
       "from": "agent",
       "to": "xray",
-      "label": "gRPC / 本机 Docker",
+      "label": "私有 API / 容器协调",
       "variant": "default"
     },
     {
-      "id": "client-xray",
+      "id": "download",
+      "from": "client",
+      "to": "control",
+      "label": "读取订阅",
+      "variant": "default"
+    },
+    {
+      "id": "proxy",
       "from": "client",
       "to": "xray",
       "label": "代理连接",
       "variant": "emphasis"
     },
     {
-      "id": "xray-internet",
+      "id": "outbound",
       "from": "xray",
       "to": "internet",
-      "label": "独立转发",
+      "label": "代理转发",
       "variant": "emphasis"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "最新代码范围",
+      "title": "从总体进入操作与机制",
       "items": [
-        "基线 18bca30e6716；124 个显式 HTTP API，6 个 Agent 事件",
-        "订单、优惠券、钱包、推广活动、客服及支付争议见 Control 功能链路",
-        "Control 的外部集成还包含 Resend、Telegram、OSS；详细入口见 API 文档"
+        "点击 Control 或 Web 查看可搜索的操作说明；点击 Node Agent 查看本地执行与六个业务事件。",
+        "IP 限制、付款与交付、流量钱包等入口均在 Control 说明页；图按逻辑职责展示，外部集成合并为三组。"
       ]
     },
     {
       "dot": "emerald",
-      "title": "控制面与数据面",
+      "title": "业务权威与后台协作",
       "items": [
-        "Agent 主动建连，Control 在已鉴权、确认且已上报的连接上推送",
-        "SSH 用于显式安装和维护；日常配置与观测由统一 Socket 承载",
-        "Agent 与 Xray 分别运行；代理流量不经 Control、MongoDB 或 Redis"
+        "Control 拥有订单、付款核验、会员、配额、流量钱包与持久任务；Agent 不解释商业套餐或 Stripe 状态。",
+        "共享订单完成业务权益交付，不代表节点已应用；独享订单还需云资源、安装和授权确认。",
+        "流量包走订单支付，但只入账户共享钱包，不创建会员或 VPS。"
       ]
     },
     {
-      "dot": "rose",
-      "title": "完成边界",
+      "dot": "slate",
+      "title": "配置与观测边界",
       "items": [
-        "HTTP 保存、最终 ACK、appliedRevision、Xray 健康与客户端连通分别判断",
-        "ACK 超时是结果未知；删除节点不卸载远端服务",
-        "静态源码图谱，不代表生产部署或真实节点验收"
+        "完整期望配置与 revision 先保存；符合条件的唯一 Agent 连接接收并执行，健康与版本匹配后才成功。",
+        "六个业务事件承载连接确认、配置应用、运行用户查询、状态、用量和在线 IP。客服 Web 当前使用 SSE，后端另有 /support Socket；均按网站会话鉴权，与节点通道分开。",
+        "MongoDB 保存账本与决定；Redis 的在线 IP 快照不是永久授权记录；Agent SQLite 保存原始用量待发队列。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "不能由本图推导的结论",
+      "items": [
+        "源码快照 cf8c542，2026-12-14。排除工作区未提交的发布脚本与版本改动；不是生产运行拓扑或线上验收。",
+        "Xray 代理流量不经 Web、Control 或中央数据库；Control 失联不自动停止已有代理配置。",
+        "云采购区分 dry-run/live；默认或配置值不等于已创建服务器；任何异步受理都不等于最终生效。"
       ]
     }
   ]
